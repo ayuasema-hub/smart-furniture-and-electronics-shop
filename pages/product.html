@@ -4,29 +4,36 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Product | Tsegaye Furniture</title>
+    <meta name="description" content="View detailed product specifications, images, availability, and request a purchase at Furniture Roomstore." />
+    <title>Product Details | Furniture Roomstore</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-    <link rel="stylesheet" href="../css/style.css" />
-    <script src="../js/products.js" defer></script>
-    <script src="../js/render.js" defer></script>
-    <script src="../js/main.js" defer></script>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/theme-system.css" />
+    <script src="/js/api.js" defer></script>
+    <script src="/js/render.js" defer></script>
+    <script src="/js/main.js" defer></script>
+    <script src="/js/pages/product.js" defer></script>
 </head>
 
 <body>
-    <!--this comment is written to check weather the git branch is working -->
-
-    <!-- ================= HEADER / NAVBAR ================= -->
     <header class="navbar">
-    <div class="container nav-container no-js-header">
-        <a href="../index.html" class="brand-logo" aria-label="Tsegaye Furniture home"><span class="logo-circle" aria-hidden="true"><i class="fa-solid fa-couch"></i></span><span class="brand-text"><span class="brand-name">Tsegaye Furniture</span></span></a>
-        <nav class="no-js-nav" aria-label="Main navigation"><a href="../index.html">Home</a><a href="shop.html">Shop</a><a href="contact.html">Contact</a><a href="login.html">Account</a><a href="cart.html">Cart</a></nav>
-    </div>
-</header>
+        <div class="container nav-container no-js-header">
+            <a href="/index.html" class="brand-logo" aria-label="Furniture Roomstore home">
+                <span class="logo-circle" aria-hidden="true"><i class="fa-solid fa-couch"></i></span>
+                <span class="brand-text"><span class="brand-name">Furniture Roomstore</span></span>
+            </a>
+            <nav class="no-js-nav" aria-label="Main navigation">
+                <a href="/index.html">Home</a><a href="/pages/shop.html">Shop</a><a href="/pages/contact.html">Contact</a><a href="/pages/login.html">Account</a><a href="/pages/cart.html">Cart</a>
+            </nav>
+        </div>
+    </header>
 
     <main>
         <section class="product-detail-section" id="productContent">
             <div class="container">
-                <nav class="product-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="shop.html">Shop</a><span>/</span><span id="breadcrumbProduct">Product</span></nav>
+                <nav class="product-breadcrumb" aria-label="Breadcrumb">
+                    <a href="/index.html">Home</a><span>/</span><a href="/pages/shop.html">Shop</a><span>/</span><span id="breadcrumbProduct">Product</span>
+                </nav>
                 <div class="product-detail-grid">
                     <div>
                         <div class="main-gallery-img"><img id="mainProductImg" src="" alt=""></div>
@@ -39,152 +46,91 @@
                         <p class="detail-price" id="productPriceVal"></p>
                         <p class="detail-old-price" id="productOldPrice" hidden></p>
                         <p class="product-availability" id="productCategory"></p>
+
+                        <ul id="productFeatures" class="product-features-list"></ul>
+
                         <div class="product-purchase-panel">
                             <label class="option-label" for="qtyInput">Quantity</label>
                             <div class="purchase-actions">
                                 <div class="qty-control">
-                                    <button class="qty-btn" type="button" aria-label="Decrease quantity" onclick="updateQty(-1)">-</button>
+                                    <button class="qty-btn" type="button" id="qtyDecBtn" aria-label="Decrease quantity">-</button>
                                     <input type="number" id="qtyInput" class="qty-input" value="1" min="1" max="99" inputmode="numeric">
-                                    <button class="qty-btn" type="button" aria-label="Increase quantity" onclick="updateQty(1)">+</button>
+                                    <button class="qty-btn" type="button" id="qtyIncBtn" aria-label="Increase quantity">+</button>
                                 </div>
-                                <button class="btn-dark-cart" type="button" onclick="addCurrentProductToCart(false)">Add to cart</button>
-                                <button class="btn-gold buy-now-button" type="button" onclick="addCurrentProductToCart(true)">Buy now</button>
+                                <button class="btn-dark-cart" type="button" id="addToCartBtn">Add to cart</button>
+                                <button class="btn-gold buy-now-button" type="button" id="buyNowBtn">Request purchase</button>
+                            </div>
+                            <div class="product-secondary-actions">
+                                <button type="button" class="btn-outline" id="wishlistBtn" aria-pressed="false">
+                                    <i class="fa-regular fa-heart" aria-hidden="true"></i> Save to Favorites
+                                </button>
+                                <button type="button" class="btn-outline" id="askProductBtn">
+                                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> Ask about this product
+                                </button>
                             </div>
                         </div>
-                        <p class="delivery-note">Delivery arrangements and any applicable charges are confirmed during checkout.</p>
-                        <details class="product-accordion"><summary>Description</summary><p id="productDescriptionDetails"></p></details>
-                        <details class="product-accordion"><summary>Specifications</summary><dl id="productSpecifications"></dl></details>
+
+                        <p class="delivery-note">No online payment is processed. Submit a purchase request or inquiry and our team will confirm delivery and arrangements directly.</p>
+                        <details class="product-accordion" open>
+                            <summary>Description</summary>
+                            <p id="productDescriptionDetails"></p>
+                        </details>
+                        <details class="product-accordion" open>
+                            <summary>Specifications</summary>
+                            <dl id="productSpecifications"></dl>
+                        </details>
                     </div>
                 </div>
             </div>
         </section>
+
         <section id="productNotFound" class="container product-not-found" hidden>
-            <h1>Product not found</h1><p>This product link may be incorrect or the item is no longer listed.</p><a class="btn-gold" href="shop.html">Browse the shop</a>
+            <h1>Product not found</h1>
+            <p>This product link may be incorrect or the item is no longer available.</p>
+            <a class="btn-gold" href="/pages/shop.html">Browse the shop</a>
         </section>
+
         <section class="container related-products-section">
             <div class="section-header"><h2 class="section-title">Related products</h2></div>
             <div class="product-grid" id="relatedGrid"></div>
-            <div class="section-header"><h2 class="section-title">Recently viewed</h2></div>
+            <div class="section-header" id="recentHeader"><h2 class="section-title">Recently viewed</h2></div>
             <div class="product-grid" id="recentGrid"></div>
         </section>
     </main>
 
-    <!-- ================= SHARED FOOTER ================= -->
-    <footer class="footer"><div class="container footer-grid site-footer-grid">
-    <div class="footer-brand"><a href="../index.html" class="footer-brand-name">Tsegaye Furniture</a><p>Furniture and home electronics for everyday living.</p></div>
-    <div><h2>Shop</h2><ul><li><a href="shop.html">All products</a></li><li><a href="furniture.html">Furniture</a></li><li><a href="electronics.html">Electronics</a></li></ul></div>
-    <div><h2>Customer support</h2><ul><li><a href="delivery.html">Delivery</a></li><li><a href="returns.html">Returns &amp; warranty</a></li><li><a href="faq.html">Frequently asked questions</a></li></ul></div>
-    <div><h2>Company &amp; contact</h2><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li></ul></div>
-</div></footer>
+    <!-- Product Inquiry Modal -->
+    <div id="productInquiryModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="inqModalTitle">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <h2 id="inqModalTitle">Product Inquiry</h2>
+                <button type="button" class="modal-close" id="closeInquiryModal" aria-label="Close modal">&times;</button>
+            </div>
+            <p id="inqProductLabel" style="font-size:13px; color:var(--color-text-muted); margin-bottom:14px;"></p>
+            <form id="productInquiryForm">
+                <input type="text" id="inqHp" class="hp-field" tabindex="-1" autocomplete="off">
+                <div class="form-control-group">
+                    <label for="inqName">Full name</label>
+                    <input type="text" id="inqName" class="form-input" required>
+                </div>
+                <div class="form-control-group">
+                    <label for="inqPhone">Phone number</label>
+                    <input type="tel" id="inqPhone" class="form-input" placeholder="+251 912 345 678" required>
+                </div>
+                <div class="form-control-group">
+                    <label for="inqEmail">Email (optional)</label>
+                    <input type="email" id="inqEmail" class="form-input">
+                </div>
+                <div class="form-control-group">
+                    <label for="inqMessage">Your question</label>
+                    <textarea id="inqMessage" class="form-textarea" placeholder="Ask about dimensions, colors, warranty, or delivery..." required></textarea>
+                </div>
+                <button type="submit" id="inqSubmitBtn" class="btn-gold" style="width:100%; padding:12px;">Send Product Inquiry</button>
+                <p id="inqStatus" role="status" style="margin-top:12px; font-size:13px;"></p>
+            </form>
+        </div>
+    </div>
 
-    <script>
-    let currentProduct = null;
-
-    function changeImage(button, srcUrl) {
-        document.getElementById('mainProductImg').src = srcUrl;
-        document.querySelectorAll('.thumb-item').forEach(item => item.classList.remove('active'));
-        button.classList.add('active');
-    }
-
-    function updateQty(change) {
-        const input = document.getElementById('qtyInput');
-        const quantity = Math.min(99, Math.max(1, (Number(input.value) || 1) + change));
-        input.value = String(quantity);
-    }
-
-    function addCurrentProductToCart(buyNow) {
-        if (!currentProduct) return;
-        const quantityInput = document.getElementById('qtyInput');
-        const quantity = Math.min(99, Math.max(1, Math.floor(Number(quantityInput.value) || 1)));
-        addProductToCart(currentProduct.id, currentProduct.name, currentProduct.price, currentProduct.image, quantity);
-        if (buyNow) window.location.href = 'checkout.html';
-    }
-
-    function renderSpecifications(product) {
-        const values = { ...(product.specifications || {}) };
-        ['dimensions', 'material', 'color'].forEach(key => {
-            if (product[key]) values[key.charAt(0).toUpperCase() + key.slice(1)] = product[key];
-        });
-        const list = document.getElementById('productSpecifications');
-        Object.entries(values).filter(([, value]) => value !== null && value !== undefined && String(value).trim()).forEach(([name, value]) => {
-            const term = document.createElement('dt');
-            const description = document.createElement('dd');
-            term.textContent = name;
-            description.textContent = Array.isArray(value) ? value.join(', ') : String(value);
-            list.append(term, description);
-        });
-        if (!list.children.length) {
-            const empty = document.createElement('p');
-            empty.textContent = 'No additional specifications are available for this product.';
-            list.appendChild(empty);
-        }
-    }
-
-    function renderRecentlyViewed(currentId) {
-        let ids = [];
-        try { ids = JSON.parse(localStorage.getItem('furniture_recently_viewed') || '[]'); } catch (error) { ids = []; }
-        ids = [currentId, ...ids.filter(id => id !== currentId)].slice(0, 6);
-        try { localStorage.setItem('furniture_recently_viewed', JSON.stringify(ids)); } catch (error) { /* storage may be unavailable */ }
-        const products = ids.filter(id => id !== currentId).map(getProductById).filter(Boolean).slice(0, 4);
-        const grid = document.getElementById('recentGrid');
-        grid.replaceChildren(...products.map(product => buildProductCard(product)).filter(Boolean));
-        if (!products.length) grid.closest('section').querySelectorAll('.section-header')[1].hidden = true;
-    }
-
-    document.addEventListener('DOMContentLoaded', function () {
-        const id = new URLSearchParams(window.location.search).get('id');
-        currentProduct = getProductById(id);
-        if (!currentProduct) {
-            document.title = 'Product not found | Tsegaye Furniture';
-            document.getElementById('productContent').hidden = true;
-            document.getElementById('productNotFound').hidden = false;
-            document.querySelector('.related-products-section').hidden = true;
-            return;
-        }
-
-        document.title = `${currentProduct.name} | Tsegaye Furniture`;
-        document.getElementById('productName').textContent = currentProduct.name;
-        document.getElementById('breadcrumbProduct').textContent = currentProduct.name;
-        document.getElementById('productPriceVal').textContent = formatETB(currentProduct.price);
-        document.getElementById('productDesc').textContent = currentProduct.description || '';
-        document.getElementById('productDescriptionDetails').textContent = currentProduct.description || 'No description is available.';
-        document.getElementById('productCategory').textContent = `${currentProduct.category} · ${currentProduct.room}`;
-
-        if (currentProduct.brand) {
-            const brand = document.getElementById('productBrand');
-            brand.textContent = currentProduct.brand;
-            brand.hidden = false;
-        }
-        if (currentProduct.verifiedPromotion === true && Number(currentProduct.oldPrice) > Number(currentProduct.price)) {
-            const oldPrice = document.getElementById('productOldPrice');
-            oldPrice.textContent = `Was ${formatETB(currentProduct.oldPrice)}`;
-            oldPrice.hidden = false;
-        }
-
-        const gallery = [...new Set((currentProduct.images || []).filter(Boolean))];
-        if (!gallery.includes(currentProduct.image)) gallery.unshift(currentProduct.image);
-        document.getElementById('mainProductImg').src = gallery[0];
-        document.getElementById('mainProductImg').alt = currentProduct.name;
-        const thumbRow = document.getElementById('thumbRow');
-        gallery.forEach((src, index) => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = `thumb-item${index === 0 ? ' active' : ''}`;
-            button.setAttribute('aria-label', `View image ${index + 1} of ${currentProduct.name}`);
-            button.addEventListener('click', () => changeImage(button, src));
-            const image = document.createElement('img');
-            image.src = src;
-            image.alt = '';
-            image.loading = 'lazy';
-            button.appendChild(image);
-            thumbRow.appendChild(button);
-        });
-
-        renderSpecifications(currentProduct);
-        renderRelated('#relatedGrid', currentProduct.id, 4);
-        renderRecentlyViewed(currentProduct.id);
-    });
-</script>
+    <footer class="footer"></footer>
 </body>
 
 </html>

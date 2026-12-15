@@ -4,92 +4,61 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tsegaye Furniture | Furniture &amp; home electronics</title>
-    <!-- FontAwesome Icons -->
+    <meta name="description" content="Furniture Roomstore — Explore curated furniture and home electronics for everyday living." />
+    <meta property="og:title" content="Furniture Roomstore | Smart Furniture &amp; Home Electronics" />
+    <meta property="og:description" content="Explore curated furniture and home electronics for everyday living." />
+    <meta property="og:type" content="website" />
+    <title>Furniture Roomstore | Smart Furniture &amp; Home Electronics</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-    <!-- Shared Stylesheet -->
-    <link rel="stylesheet" href="css/style.css" />
-    <script src="js/products.js" defer></script>
-    <script src="js/render.js" defer></script>
-    <script src="js/main.js" defer></script>
+    <link rel="stylesheet" href="/css/style.css?v=20261215b" />
+    <link rel="stylesheet" href="/css/theme-system.css?v=20261215b" />
+    <script src="/js/api.js?v=20261215b" defer></script>
+    <script src="/js/render.js?v=20261215b" defer></script>
+    <script src="/js/main.js?v=20261215b" defer></script>
+    <script src="/js/pages/home.js?v=20261215b" defer></script>
 </head>
 
 <body>
-
-    <!-- ================= HEADER / NAVBAR ================= -->
     <header class="navbar">
-    <div class="container nav-container no-js-header">
-        <a href="index.html" class="brand-logo" aria-label="Tsegaye Furniture home"><span class="logo-circle" aria-hidden="true"><i class="fa-solid fa-couch"></i></span><span class="brand-text"><span class="brand-name">Tsegaye Furniture</span></span></a>
-        <nav class="no-js-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="pages/shop.html">Shop</a><a href="pages/contact.html">Contact</a><a href="pages/login.html">Account</a><a href="pages/cart.html">Cart</a></nav>
-    </div>
-</header>
+        <div class="container nav-container no-js-header">
+            <a href="/index.html" class="brand-logo" aria-label="Furniture Roomstore home">
+                <span class="logo-circle" aria-hidden="true"><i class="fa-solid fa-couch"></i></span>
+                <span class="brand-text"><span class="brand-name">Furniture Roomstore</span></span>
+            </a>
+            <nav class="no-js-nav" aria-label="Main navigation">
+                <a href="/index.html">Home</a>
+                <a href="/pages/shop.html">Shop</a>
+                <a href="/pages/furniture.html">Furniture</a>
+                <a href="/pages/electronics.html">Electronics</a>
+                <a href="/pages/about.html">About</a>
+                <a href="/pages/contact.html">Contact</a>
+                <a href="/pages/cart.html">Cart</a>
+            </nav>
+        </div>
+    </header>
 
-    <main>
-        <section class="hero">
-            <div class="container"><div class="hero-content">
-                <p class="hero-subtitle">Tsegaye Furniture</p>
-                <h1 class="hero-title">Furniture and<br>home electronics.</h1>
-                <p class="hero-desc">Explore furniture and home electronics for everyday living.</p>
-                <div class="hero-actions"><a href="pages/furniture.html" class="btn-gold">Shop furniture</a><a href="pages/electronics.html" class="hero-secondary-link">Shop electronics</a></div>
-            </div></div>
-        </section>
-
+    <main id="homeMain">
         <section class="container home-section">
-            <div class="section-header"><h2 class="section-title">Shop by category</h2><a class="read-more-link" href="pages/shop.html">Browse all products <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
-            <div class="category-grid home-category-grid">
-                <a href="pages/shop.html?category=sofa" class="category-card"><img loading="lazy" src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80" alt="Sofa in a living room"><span class="category-overlay">Sofas &amp; seating</span></a>
-                <a href="pages/shop.html?category=bed" class="category-card"><img loading="lazy" src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=600&q=80" alt="Bedroom furniture"><span class="category-overlay">Beds &amp; bedroom</span></a>
-                <a href="pages/shop.html?category=dining" class="category-card"><img loading="lazy" src="https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=600&q=80" alt="Dining table and chairs"><span class="category-overlay">Dining furniture</span></a>
-                <a href="pages/shop.html?room=office" class="category-card"><img loading="lazy" src="https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=600&q=80" alt="Home office desk"><span class="category-overlay">Home office</span></a>
-                <a href="pages/shop.html?category=tv" class="category-card"><img loading="lazy" src="https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=600&q=80" alt="Television"><span class="category-overlay">Televisions</span></a>
-                <a href="pages/shop.html?category=fridge" class="category-card"><img loading="lazy" src="https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?auto=format&fit=crop&w=600&q=80" alt="Refrigerator"><span class="category-overlay">Refrigerators</span></a>
-            </div>
-        </section>
-
-        <section class="container home-section room-section" id="shop-by-room">
-            <div class="section-header"><h2 class="section-title">Shop by room</h2></div>
-            <nav class="room-links" aria-label="Shop by room"><a href="pages/shop.html?room=living">Living room</a><a href="pages/shop.html?room=bedroom">Bedroom</a><a href="pages/shop.html?room=dining">Dining room</a><a href="pages/shop.html?room=office">Home office</a><a href="pages/shop.html?room=outdoor">Outdoor</a></nav>
-        </section>
-
-        <section class="container home-section">
-            <div class="section-header"><h2 class="section-title">Furniture collection</h2><a class="read-more-link" href="pages/furniture.html">Browse furniture <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
-            <div class="product-grid" id="furnitureGrid"></div>
-        </section>
-
-        <section class="electronics-feature">
-            <div class="container electronics-feature-inner"><div><p class="hero-subtitle">Home electronics</p><h2>Technology for your home.</h2><p>Browse televisions and home appliances.</p><a href="pages/electronics.html" class="btn-gold">Explore electronics</a></div><img loading="lazy" src="https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=900&q=80" alt="Large television in a living space"></div>
-        </section>
-
-        <section class="container home-section">
-            <div class="section-header"><h2 class="section-title">Electronics collection</h2><a class="read-more-link" href="pages/electronics.html">Shop electronics <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
-            <div class="product-grid" id="electronicsGrid"></div>
-        </section>
-
-        <section class="container home-section service-support-section">
-            <div class="section-header"><div><h2 class="section-title">Customer services &amp; support</h2><p class="section-intro">Find out how product questions, delivery, ordering, and after-sales requests are handled.</p></div></div>
-            <div class="service-card-grid">
-                <a class="service-card" href="pages/delivery.html"><span class="service-card-icon" aria-hidden="true"><i class="fa-solid fa-truck-fast"></i></span><h3>Delivery information</h3><p>See how delivery availability, charges, and timing need to be confirmed.</p><span class="service-card-link">Read delivery information <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
-                <a class="service-card" href="pages/contact.html#product-assistance"><span class="service-card-icon" aria-hidden="true"><i class="fa-solid fa-circle-question"></i></span><h3>Product assistance</h3><p>Learn what to ask about product details, availability, and choosing an item.</p><span class="service-card-link">Product assistance <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
-                <a class="service-card" href="pages/contact.html#order-assistance"><span class="service-card-icon" aria-hidden="true"><i class="fa-solid fa-clipboard-list"></i></span><h3>Order assistance</h3><p>Learn what to confirm with the business before proceeding with an order.</p><span class="service-card-link">Order assistance <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
-                <a class="service-card" href="pages/returns.html"><span class="service-card-icon" aria-hidden="true"><i class="fa-solid fa-rotate-left"></i></span><h3>Returns &amp; warranty</h3><p>Review what to prepare and which policy details still need business confirmation.</p><span class="service-card-link">Returns &amp; warranty <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
+            <div class="loading-skeleton-grid">
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
             </div>
         </section>
     </main>
 
-    <!-- ================= SHARED FOOTER ================= -->
-    <footer class="footer"><div class="container footer-grid site-footer-grid">
-    <div class="footer-brand"><a href="index.html" class="footer-brand-name">Tsegaye Furniture</a><p>Furniture and home electronics for everyday living.</p></div>
-    <div><h2>Shop</h2><ul><li><a href="pages/shop.html">All products</a></li><li><a href="pages/furniture.html">Furniture</a></li><li><a href="pages/electronics.html">Electronics</a></li></ul></div>
-    <div><h2>Customer support</h2><ul><li><a href="pages/delivery.html">Delivery</a></li><li><a href="pages/returns.html">Returns &amp; warranty</a></li><li><a href="pages/faq.html">Frequently asked questions</a></li></ul></div>
-    <div><h2>Company &amp; contact</h2><ul><li><a href="pages/about.html">About</a></li><li><a href="pages/contact.html">Contact</a></li><li><a href="pages/privacy.html">Privacy</a></li><li><a href="pages/terms.html">Terms</a></li></ul></div>
-</div></footer>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            renderProductCollection('#furnitureGrid', product => getProductDepartment(product) === 'furniture', 4);
-            renderProductCollection('#electronicsGrid', product => getProductDepartment(product) === 'electronics', 4);
-        });
-    </script>
+    <footer class="footer">
+        <div class="container footer-grid site-footer-grid">
+            <div class="footer-brand">
+                <a href="/index.html" class="footer-brand-name">Furniture Roomstore</a>
+                <p>Smart furniture and home electronics for everyday living.</p>
+            </div>
+            <div><h2>Shop</h2><ul><li><a href="/pages/shop.html">All products</a></li><li><a href="/pages/furniture.html">Furniture</a></li><li><a href="/pages/electronics.html">Electronics</a></li></ul></div>
+            <div><h2>Customer support</h2><ul><li><a href="/pages/delivery.html">Delivery</a></li><li><a href="/pages/returns.html">Returns &amp; warranty</a></li><li><a href="/pages/faq.html">FAQ</a></li></ul></div>
+            <div><h2>Company &amp; contact</h2><ul><li><a href="/pages/about.html">About</a></li><li><a href="/pages/contact.html">Contact</a></li><li><a href="/pages/privacy.html">Privacy</a></li><li><a href="/pages/terms.html">Terms</a></li></ul></div>
+        </div>
+    </footer>
 </body>
 
 </html>

@@ -4,238 +4,137 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shop Collection | Tsegaye Furniture</title>
+    <meta name="description" content="Shop furniture and home electronics at Furniture Roomstore. Filter by category, room, price, and availability." />
+    <title>Shop Collection | Furniture Roomstore</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-    <link rel="stylesheet" href="../css/style.css" />
-    <script src="../js/products.js" defer></script>
-    <script src="../js/render.js" defer></script>
-    <script src="../js/main.js" defer></script>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/theme-system.css" />
+    <script src="/js/api.js" defer></script>
+    <script src="/js/render.js" defer></script>
+    <script src="/js/main.js" defer></script>
+    <script src="/js/pages/shop.js" defer></script>
 </head>
 
 <body>
-
-    <!-- ================= HEADER / NAVBAR ================= -->
     <header class="navbar">
-    <div class="container nav-container no-js-header">
-        <a href="../index.html" class="brand-logo" aria-label="Tsegaye Furniture home"><span class="logo-circle" aria-hidden="true"><i class="fa-solid fa-couch"></i></span><span class="brand-text"><span class="brand-name">Tsegaye Furniture</span></span></a>
-        <nav class="no-js-nav" aria-label="Main navigation"><a href="../index.html">Home</a><a href="shop.html">Shop</a><a href="contact.html">Contact</a><a href="login.html">Account</a><a href="cart.html">Cart</a></nav>
-    </div>
-</header>
+        <div class="container nav-container no-js-header">
+            <a href="/index.html" class="brand-logo" aria-label="Furniture Roomstore home">
+                <span class="logo-circle" aria-hidden="true"><i class="fa-solid fa-couch"></i></span>
+                <span class="brand-text"><span class="brand-name">Furniture Roomstore</span></span>
+            </a>
+            <nav class="no-js-nav" aria-label="Main navigation">
+                <a href="/index.html">Home</a>
+                <a href="/pages/shop.html">Shop</a>
+                <a href="/pages/contact.html">Contact</a>
+                <a href="/pages/login.html">Account</a>
+                <a href="/pages/cart.html">Cart</a>
+            </nav>
+        </div>
+    </header>
 
     <main>
-    <!-- ================= SHOP HERO BANNER ================= -->
-    <section class="shop-hero">
-        <div class="container">
-            <div class="hero-content">
-                <h1 class="hero-title" style="margin-bottom: 18px;">Furniture &amp; electronics</h1>
-                <p class="hero-desc">Explore the products in our current collection.</p>
-                <a href="#catalog" class="btn-gold" style="padding: 10px 26px;">Browse products</a>
+        <section class="shop-hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h1 class="hero-title" style="margin-bottom: 18px;">Furniture &amp; electronics</h1>
+                    <p class="hero-desc">Explore our live showroom catalogue with verified specifications and availability.</p>
+                    <a href="#catalog" class="btn-gold" style="padding: 10px 26px;">Browse products</a>
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- ================= TOOLBAR & CATALOG LAYOUT ================= -->
-    <div class="container" id="catalog">
-        <nav class="shop-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span aria-hidden="true">/</span><span>Shop</span></nav>
-        <div class="catalog-heading"><div><h2 id="catalogTitle">Shop all products</h2><p id="catalogDescription">Browse furniture and electronics from the current product catalogue.</p></div><span id="shopResultCount" aria-live="polite">100 products</span></div>
-        <!-- Top Search & View Bar -->
-        <div class="shop-toolbar">
-            <div class="search-box">
-                <input type="search" id="searchInput" placeholder="Search products" oninput="applyShopFilters()" aria-label="Search products" />
-                <i class="fa-solid fa-magnifying-glass"></i>
+        <div class="container" id="catalog">
+            <nav class="shop-breadcrumb" aria-label="Breadcrumb"><a href="/index.html">Home</a><span aria-hidden="true">/</span><span>Shop</span></nav>
+            <div class="catalog-heading">
+                <div>
+                    <h2 id="catalogTitle">Shop all products</h2>
+                    <p id="catalogDescription">Browse furniture and electronics across every room.</p>
+                </div>
+                <span id="shopResultCount" aria-live="polite">Loading...</span>
             </div>
 
-            <div class="toolbar-controls">
-                <button type="button" class="filter-open-button" id="filterOpenButton" aria-controls="filterSidebar" aria-expanded="false"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Filters</button>
-                <select class="sort-select" id="sortSelect" onchange="applyShopFilters()">
-                    <option value="featured">Featured</option>
-                    <option value="price-low">Price: Low to High</option>
-                    <option value="price-high">Price: High to Low</option>
-                </select>
+            <div class="shop-toolbar">
+                <div class="search-box">
+                    <input type="search" id="searchInput" placeholder="Search products..." aria-label="Search products" />
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                </div>
+
+                <div class="toolbar-controls">
+                    <button type="button" class="filter-open-button" id="filterOpenButton" aria-controls="filterSidebar" aria-expanded="false">
+                        <i class="fa-solid fa-sliders" aria-hidden="true"></i> Filters
+                    </button>
+                    <select class="sort-select" id="sortSelect" aria-label="Sort products">
+                        <option value="featured">Featured</option>
+                        <option value="newest">New Arrivals</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                    </select>
+                </div>
             </div>
-        </div>
-        <div id="activeFilters" class="active-filters" aria-live="polite"></div>
 
-        <!-- Sidebar + 4x3 Product Grid -->
-        <div class="shop-layout">
-            <!-- Left Sidebar Filters -->
-            <aside class="filter-sidebar" id="filterSidebar" aria-label="Product filters">
-    <div class="filter-group">
-        <div class="filter-header"><span>Department</span><i class="fa-solid fa-chevron-up" style="font-size:12px;"></i></div>
-        <ul class="filter-list">
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="department" data-value="furniture" onchange="applyShopFilters()"> Furniture</label></li>
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="department" data-value="electronics" onchange="applyShopFilters()"> Electronics</label></li>
-        </ul>
-    </div>
-    <div class="filter-group">
-        <div class="filter-header"><span>Product Type</span><i class="fa-solid fa-chevron-up" style="font-size:12px;"></i></div>
-        <ul class="filter-list">
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="category" data-value="sofa" onchange="applyShopFilters()"> Sofas</label></li>
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="category" data-value="bed" onchange="applyShopFilters()"> Beds</label></li>
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="category" data-value="tvstand" onchange="applyShopFilters()"> TV Stands</label></li>
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="category" data-value="dining" onchange="applyShopFilters()"> Dining Tables</label></li>
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="category" data-value="fridge" onchange="applyShopFilters()"> Fridges</label></li>
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="category" data-value="washer" onchange="applyShopFilters()"> Washing Machines</label></li>
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="category" data-value="tv" onchange="applyShopFilters()"> TVs</label></li>
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="category" data-value="table" onchange="applyShopFilters()"> Tables &amp; desks</label></li>
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="category" data-value="chair" onchange="applyShopFilters()"> Chairs</label></li>
-        </ul>
-    </div>
-    <div class="filter-group">
-        <div class="filter-header"><span>Room</span><i class="fa-solid fa-chevron-up" style="font-size:12px;"></i></div>
-        <ul class="filter-list">
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="room" data-value="living" onchange="applyShopFilters()"> Living Room</label></li>
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="room" data-value="bedroom" onchange="applyShopFilters()"> Bedroom</label></li>
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="room" data-value="dining" onchange="applyShopFilters()"> Dining</label></li>
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="room" data-value="kitchen" onchange="applyShopFilters()"> Kitchen</label></li>
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="room" data-value="office" onchange="applyShopFilters()"> Home office</label></li>
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="room" data-value="outdoor" onchange="applyShopFilters()"> Outdoor</label></li>
-        </ul>
-    </div>
-    <div class="filter-group">
-        <div class="filter-header"><span>Price (ETB)</span><i class="fa-solid fa-chevron-up" style="font-size:12px;"></i></div>
-        <ul class="filter-list">
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="price" data-value="0-20000" onchange="applyShopFilters()"> Under 20,000</label></li>
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="price" data-value="20000-50000" onchange="applyShopFilters()"> 20,000 - 50,000</label></li>
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="price" data-value="50000-100000" onchange="applyShopFilters()"> 50,000 - 100,000</label></li>
-            <li><label class="checkbox-label"><input type="checkbox" data-filter="price" data-value="100000-999999" onchange="applyShopFilters()"> 100,000+</label></li>
-        </ul>
-    </div>
-    <div class="filter-group">
-        <div class="filter-header"><span>Offers</span><i class="fa-solid fa-chevron-up" style="font-size:12px;"></i></div>
-        <ul class="filter-list">
-            <li><label class="checkbox-label"><input type="checkbox" id="saleFilter" onchange="applyShopFilters()"> Discounted products</label></li>
-        </ul>
-    </div>
-    <div class="filter-group" style="border-bottom:none; padding-bottom:0;">
-        <button type="button" class="pill-btn" style="width:100%;" onclick="clearShopFilters()">Clear all filters</button>
-    </div>
-</aside>
+            <div id="activeFilters" class="active-filters" aria-live="polite"></div>
 
-            <!-- Right 12-Item Product Catalog Grid -->
-            <section class="shop-grid" id="shopGrid" aria-label="Products"></section>
+            <div class="shop-layout">
+                <aside class="filter-sidebar" id="filterSidebar" aria-label="Product filters">
+                    <button type="button" class="filter-mobile-close" id="filterCloseButton">
+                        <span>Filter Products</span>
+                        <span>Done &times;</span>
+                    </button>
+                    <div class="filter-group">
+                        <div class="filter-header"><span>Department</span></div>
+                        <ul class="filter-list">
+                            <li><label class="checkbox-label"><input type="checkbox" data-filter="department" data-value="furniture"> Furniture</label></li>
+                            <li><label class="checkbox-label"><input type="checkbox" data-filter="department" data-value="electronics"> Electronics</label></li>
+                        </ul>
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-header"><span>Category</span></div>
+                        <ul class="filter-list" id="categoryFilterList"></ul>
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-header"><span>Room</span></div>
+                        <ul class="filter-list">
+                            <li><label class="checkbox-label"><input type="checkbox" data-filter="room" data-value="living"> Living Room</label></li>
+                            <li><label class="checkbox-label"><input type="checkbox" data-filter="room" data-value="bedroom"> Bedroom</label></li>
+                            <li><label class="checkbox-label"><input type="checkbox" data-filter="room" data-value="dining"> Dining Room</label></li>
+                            <li><label class="checkbox-label"><input type="checkbox" data-filter="room" data-value="kitchen"> Kitchen</label></li>
+                            <li><label class="checkbox-label"><input type="checkbox" data-filter="room" data-value="office"> Home Office</label></li>
+                            <li><label class="checkbox-label"><input type="checkbox" data-filter="room" data-value="outdoor"> Outdoor</label></li>
+                        </ul>
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-header"><span>Price (ETB)</span></div>
+                        <ul class="filter-list">
+                            <li><label class="checkbox-label"><input type="checkbox" data-filter="price" data-value="0-20000"> Under 20,000</label></li>
+                            <li><label class="checkbox-label"><input type="checkbox" data-filter="price" data-value="20000-50000"> 20,000 - 50,000</label></li>
+                            <li><label class="checkbox-label"><input type="checkbox" data-filter="price" data-value="50000-100000"> 50,000 - 100,000</label></li>
+                            <li><label class="checkbox-label"><input type="checkbox" data-filter="price" data-value="100000-9999999"> 100,000+</label></li>
+                        </ul>
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-header"><span>Availability &amp; Offers</span></div>
+                        <ul class="filter-list">
+                            <li><label class="checkbox-label"><input type="checkbox" id="availableFilter"> In stock only</label></li>
+                            <li><label class="checkbox-label"><input type="checkbox" id="saleFilter"> Promotional items</label></li>
+                        </ul>
+                    </div>
+
+                    <div class="filter-group" style="border-bottom:none; padding-bottom:0;">
+                        <button type="button" class="pill-btn" id="clearFiltersBtn">Clear all filters</button>
+                    </div>
+                </aside>
+
+                <section class="shop-grid" id="shopGrid" aria-label="Products"></section>
+            </div>
+            <nav id="shopPagination" class="shop-pagination" aria-label="Product pages"></nav>
         </div>
-        <nav id="shopPagination" class="shop-pagination" aria-label="Product pages"></nav>
-    </div>
     </main>
 
-    <!-- ================= SHARED FOOTER ================= -->
-    <footer class="footer"><div class="container footer-grid site-footer-grid">
-    <div class="footer-brand"><a href="../index.html" class="footer-brand-name">Tsegaye Furniture</a><p>Furniture and home electronics for everyday living.</p></div>
-    <div><h2>Shop</h2><ul><li><a href="shop.html">All products</a></li><li><a href="furniture.html">Furniture</a></li><li><a href="electronics.html">Electronics</a></li></ul></div>
-    <div><h2>Customer support</h2><ul><li><a href="delivery.html">Delivery</a></li><li><a href="returns.html">Returns &amp; warranty</a></li><li><a href="faq.html">Frequently asked questions</a></li></ul></div>
-    <div><h2>Company &amp; contact</h2><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li></ul></div>
-</div></footer>
-
-    <script>
-function readFilters() {
-    const boxes = Array.from(document.querySelectorAll('.filter-sidebar input[type="checkbox"]:checked'));
-    const categories = boxes.filter(b => b.dataset.filter === 'category').map(b => b.dataset.value);
-    const rooms = boxes.filter(b => b.dataset.filter === 'room').map(b => b.dataset.value);
-    const priceRanges = boxes.filter(b => b.dataset.filter === 'price').map(b => {
-        const [min, max] = b.dataset.value.split('-').map(Number);
-        return { min, max };
-    });
-    const ratings = boxes.filter(b => b.dataset.filter === 'rating').map(b => Number(b.dataset.value));
-    const search = (document.getElementById('searchInput').value || '').toLowerCase().trim();
-    const sort = (document.getElementById('sortSelect') || {}).value || 'featured';
-    const departments = boxes.filter(b => b.dataset.filter === 'department').map(b => b.dataset.value);
-    return { categories, rooms, priceRanges, ratings, search, sort, department: departments.length === 1 ? departments[0] : '', sale: document.getElementById('saleFilter').checked };
-}
-
-function applyShopFilters() {
-    const filters = readFilters();
-    syncShopUrl(filters);
-    renderActiveFilters();
-    renderShopGrid('#shopGrid', filters);
-}
-
-function syncShopUrl(filters) {
-    const params = new URLSearchParams();
-    filters.categories.forEach(value => params.append('category', value));
-    filters.rooms.forEach(value => params.append('room', value));
-    document.querySelectorAll('.filter-sidebar input[data-filter="department"]:checked').forEach(box => params.append('department', box.dataset.value));
-    document.querySelectorAll('.filter-sidebar input[data-filter="price"]:checked').forEach(box => params.append('price', box.dataset.value));
-    if (filters.sale) params.set('sale', '1');
-    if (filters.search) params.set('search', filters.search);
-    if (filters.sort !== 'featured') params.set('sort', filters.sort);
-    const query = params.toString();
-    history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
-}
-
-function renderActiveFilters() {
-    const container = document.getElementById('activeFilters');
-    container.replaceChildren();
-    const activeBoxes = [...document.querySelectorAll('.filter-sidebar input[type="checkbox"]:checked')];
-    activeBoxes.forEach(box => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'filter-chip';
-        chip.textContent = `${box.closest('label').textContent.trim()} ×`;
-        chip.setAttribute('aria-label', `Remove ${box.closest('label').textContent.trim()} filter`);
-        chip.addEventListener('click', () => { box.checked = false; applyShopFilters(); });
-        container.appendChild(chip);
-    });
-    const searchInput = document.getElementById('searchInput');
-    if (searchInput.value.trim()) {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'filter-chip';
-        chip.textContent = `Search: ${searchInput.value.trim()} ×`;
-        chip.setAttribute('aria-label', `Remove search filter ${searchInput.value.trim()}`);
-        chip.addEventListener('click', () => { searchInput.value = ''; applyShopFilters(); });
-        container.appendChild(chip);
-    }
-    if (container.childElementCount) {
-        const clear = document.createElement('button');
-        clear.type = 'button';
-        clear.className = 'filter-clear-all';
-        clear.textContent = 'Clear all';
-        clear.addEventListener('click', clearShopFilters);
-        container.appendChild(clear);
-    }
-}
-
-function clearShopFilters() {
-    document.querySelectorAll('.filter-sidebar input[type="checkbox"]').forEach(box => box.checked = false);
-    document.getElementById('searchInput').value = '';
-    document.getElementById('sortSelect').value = 'featured';
-    document.getElementById('saleFilter').checked = false;
-    applyShopFilters();
-}
-
-document.getElementById('filterOpenButton').addEventListener('click', function () {
-    const sidebar = document.getElementById('filterSidebar');
-    const opening = !sidebar.classList.contains('is-open');
-    sidebar.classList.toggle('is-open', opening);
-    this.setAttribute('aria-expanded', String(opening));
-});
-
-document.addEventListener('DOMContentLoaded', function () {
-    const params = new URLSearchParams(window.location.search);
-    const categories = params.getAll('category');
-    const rooms = params.getAll('room');
-    const sort = params.get('sort');
-    const search = params.get('search');
-    const departments = params.getAll('department');
-    const prices = params.getAll('price');
-    const sale = params.get('sale');
-    categories.forEach(value => { const box = document.querySelector('.filter-sidebar input[data-filter="category"][data-value="' + CSS.escape(value) + '"]'); if (box) box.checked = true; });
-    rooms.forEach(value => { const box = document.querySelector('.filter-sidebar input[data-filter="room"][data-value="' + CSS.escape(value) + '"]'); if (box) box.checked = true; });
-    departments.forEach(value => { const box = document.querySelector('.filter-sidebar input[data-filter="department"][data-value="' + CSS.escape(value) + '"]'); if (box) box.checked = true; });
-    prices.forEach(value => { const box = document.querySelector('.filter-sidebar input[data-filter="price"][data-value="' + CSS.escape(value) + '"]'); if (box) box.checked = true; });
-    if (search) document.getElementById('searchInput').value = search;
-    if (sale === '1') document.getElementById('saleFilter').checked = true;
-    if (sort && Array.from(document.getElementById('sortSelect').options).some(option => option.value === sort)) {
-        document.getElementById('sortSelect').value = sort;
-    }
-    const title = document.getElementById('catalogTitle');
-    if (departments.length === 1) title.textContent = departments[0].charAt(0).toUpperCase() + departments[0].slice(1);
-    if (categories.length === 1) title.textContent = categories[0].charAt(0).toUpperCase() + categories[0].slice(1);
-    if (rooms.length === 1) title.textContent = rooms[0].charAt(0).toUpperCase() + rooms[0].slice(1) + ' products';
-    applyShopFilters();
-});
-</script>
+    <footer class="footer"></footer>
 </body>
 
 </html>
