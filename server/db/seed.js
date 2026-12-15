@@ -86,20 +86,69 @@ const INITIAL_SETTINGS = {
     }
 };
 
+const DEFAULT_HERO_SLIDES = [
+    {
+        subtitle: 'Furniture Roomstore · Living Collection',
+        title: 'Modern living spaces built for everyday comfort.',
+        description: 'Explore tailored sofas, solid wood tables, and coordinated accents designed for contemporary homes.',
+        imageUrl: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1800&q=85',
+        align: 'left',
+        primaryButtonLabel: 'Shop Furniture',
+        primaryButtonHref: '/pages/furniture.html',
+        secondaryButtonLabel: 'Browse All',
+        secondaryButtonHref: '/pages/shop.html'
+    },
+    {
+        subtitle: 'Home Electronics · Smart Living',
+        title: 'Dependable technology for every room.',
+        description: 'Discover 4K Smart TVs, energy-efficient refrigerators, and front-load laundry appliances.',
+        imageUrl: 'https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=1800&q=85',
+        align: 'right',
+        primaryButtonLabel: 'Shop Electronics',
+        primaryButtonHref: '/pages/electronics.html',
+        secondaryButtonLabel: 'Televisions',
+        secondaryButtonHref: '/pages/shop.html?category=tv'
+    },
+    {
+        subtitle: 'Bedroom Sanctuary · Restful Design',
+        title: 'Calm, timeless bedroom furniture crafted to last.',
+        description: 'Upholstered platform beds, storage frames, and bedside pieces made for quiet comfort.',
+        imageUrl: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1800&q=85',
+        align: 'left',
+        primaryButtonLabel: 'Explore Bedrooms',
+        primaryButtonHref: '/pages/shop.html?room=bedroom',
+        secondaryButtonLabel: 'Beds & Frames',
+        secondaryButtonHref: '/pages/shop.html?category=bed'
+    },
+    {
+        subtitle: 'Dining & Gathering · Warm Wood',
+        title: 'Bring family & guests together around solid dining.',
+        description: 'Hardwood dining tables, ergonomic seating, and full room sets ready for purchase inquiry.',
+        imageUrl: 'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1800&q=85',
+        align: 'right',
+        primaryButtonLabel: 'Dining Collection',
+        primaryButtonHref: '/pages/shop.html?category=dining',
+        secondaryButtonLabel: 'Contact Store',
+        secondaryButtonHref: '/pages/contact.html'
+    }
+];
+
 const INITIAL_SECTIONS = [
     {
         section_key: 'hero',
-        title: 'Furniture and home electronics for everyday living.',
-        subtitle: 'Furniture Roomstore',
+        title: DEFAULT_HERO_SLIDES[0].title,
+        subtitle: DEFAULT_HERO_SLIDES[0].subtitle,
         is_enabled: 1,
         sort_order: 1,
         config_json: JSON.stringify({
-            description: 'Explore curated living room seating, bedroom collections, dining sets, and dependable home appliances.',
-            imageUrl: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=80',
-            primaryButtonLabel: 'Shop Furniture',
-            primaryButtonHref: '/pages/furniture.html',
-            secondaryButtonLabel: 'Shop Electronics',
-            secondaryButtonHref: '/pages/electronics.html'
+            description: DEFAULT_HERO_SLIDES[0].description,
+            imageUrl: DEFAULT_HERO_SLIDES[0].imageUrl,
+            primaryButtonLabel: DEFAULT_HERO_SLIDES[0].primaryButtonLabel,
+            primaryButtonHref: DEFAULT_HERO_SLIDES[0].primaryButtonHref,
+            secondaryButtonLabel: DEFAULT_HERO_SLIDES[0].secondaryButtonLabel,
+            secondaryButtonHref: DEFAULT_HERO_SLIDES[0].secondaryButtonHref,
+            autoplayMs: 5500,
+            slides: DEFAULT_HERO_SLIDES
         })
     },
     {
@@ -322,6 +371,18 @@ export function seedDatabase() {
         `);
         for (const s of INITIAL_SECTIONS) {
             insertSection.run(s.section_key, s.title, s.subtitle, s.is_enabled, s.sort_order, s.config_json);
+        }
+
+        // Backfill 4-slide hero config on existing databases that lack slides
+        const existingHero = db.prepare("SELECT title, subtitle, config_json FROM homepage_sections WHERE section_key = 'hero'").get();
+        if (existingHero) {
+            let heroCfg = {};
+            try { heroCfg = JSON.parse(existingHero.config_json || '{}'); } catch { heroCfg = {}; }
+            if (!Array.isArray(heroCfg.slides) || heroCfg.slides.length === 0) {
+                heroCfg.autoplayMs = heroCfg.autoplayMs || 5500;
+                heroCfg.slides = DEFAULT_HERO_SLIDES;
+                db.prepare("UPDATE homepage_sections SET config_json = ? WHERE section_key = 'hero'").run(JSON.stringify(heroCfg));
+            }
         }
 
         // Navigation items (only seed if empty)

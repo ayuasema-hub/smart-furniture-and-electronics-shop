@@ -640,12 +640,193 @@
                 fields.appendChild(makeInput('Image URL', cfg.imageUrl, v => { cfg.imageUrl = v; }));
             }
             if (sec.sectionKey === 'hero') {
-                fields.append(
-                    makeInput('Primary Button Label', cfg.primaryButtonLabel, v => { cfg.primaryButtonLabel = v; }),
-                    makeInput('Primary Button Link', cfg.primaryButtonHref, v => { cfg.primaryButtonHref = v; }),
-                    makeInput('Secondary Button Label', cfg.secondaryButtonLabel, v => { cfg.secondaryButtonLabel = v; }),
-                    makeInput('Secondary Button Link', cfg.secondaryButtonHref, v => { cfg.secondaryButtonHref = v; })
-                );
+                if (!Array.isArray(cfg.slides) || !cfg.slides.length) {
+                    cfg.slides = [{
+                        subtitle: sec.subtitle || 'Furniture Roomstore',
+                        title: sec.title || 'Furniture and home electronics.',
+                        description: cfg.description || '',
+                        imageUrl: cfg.imageUrl || '',
+                        align: 'left',
+                        primaryButtonLabel: cfg.primaryButtonLabel || 'Shop Furniture',
+                        primaryButtonHref: cfg.primaryButtonHref || '/pages/furniture.html',
+                        secondaryButtonLabel: cfg.secondaryButtonLabel || 'Shop Electronics',
+                        secondaryButtonHref: cfg.secondaryButtonHref || '/pages/electronics.html'
+                    }];
+                }
+
+                const intervalInput = makeInput('Slide Auto-Rotate Interval (ms)', String(cfg.autoplayMs || cfg.autoRotateMs || 5500), v => {
+                    const ms = Math.max(2500, Math.min(20000, Number(v) || 5500));
+                    cfg.autoplayMs = ms;
+                    cfg.autoRotateMs = ms;
+                });
+
+                const countWrap = el('div', 'admin-field');
+                countWrap.appendChild(el('label', '', 'Number of Hero Slides (1–10)'));
+                const countRow = document.createElement('div');
+                countRow.style.cssText = 'display:flex; gap:8px; align-items:center;';
+                const countInput = el('input', 'admin-input');
+                countInput.type = 'number';
+                countInput.min = '1';
+                countInput.max = '10';
+                countInput.value = String(cfg.slides.length);
+                countInput.style.width = '90px';
+                const applyCountBtn = el('button', 'admin-btn admin-btn-sm', 'Set Count');
+                applyCountBtn.type = 'button';
+                applyCountBtn.addEventListener('click', () => {
+                    const targetCount = Math.max(1, Math.min(10, Math.floor(Number(countInput.value) || 1)));
+                    while (cfg.slides.length < targetCount) {
+                        const prev = cfg.slides[cfg.slides.length - 1] || {};
+                        cfg.slides.push({
+                            subtitle: 'Furniture Roomstore',
+                            title: `Featured Collection ${cfg.slides.length + 1}`,
+                            description: 'Explore quality furniture and home electronics.',
+                            imageUrl: prev.imageUrl || 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=85',
+                            align: cfg.slides.length % 2 === 1 ? 'right' : 'left',
+                            primaryButtonLabel: 'Shop Collection',
+                            primaryButtonHref: '/pages/shop.html',
+                            secondaryButtonLabel: 'Contact Us',
+                            secondaryButtonHref: '/pages/contact.html'
+                        });
+                    }
+                    if (cfg.slides.length > targetCount) {
+                        cfg.slides.length = targetCount;
+                    }
+                    renderSectionsEditor();
+                });
+                const addSlideBtn = el('button', 'admin-btn admin-btn-sm admin-btn-primary', '+ Add Slide');
+                addSlideBtn.type = 'button';
+                addSlideBtn.disabled = cfg.slides.length >= 10;
+                addSlideBtn.addEventListener('click', () => {
+                    if (cfg.slides.length >= 10) return;
+                    const prev = cfg.slides[cfg.slides.length - 1] || {};
+                    cfg.slides.push({
+                        subtitle: 'Furniture Roomstore',
+                        title: `Featured Collection ${cfg.slides.length + 1}`,
+                        description: 'Explore quality furniture and home electronics.',
+                        imageUrl: prev.imageUrl || 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=85',
+                        align: cfg.slides.length % 2 === 1 ? 'right' : 'left',
+                        primaryButtonLabel: 'Shop Collection',
+                        primaryButtonHref: '/pages/shop.html',
+                        secondaryButtonLabel: 'Contact Us',
+                        secondaryButtonHref: '/pages/contact.html'
+                    });
+                    renderSectionsEditor();
+                });
+                countRow.append(countInput, applyCountBtn, addSlideBtn);
+                countWrap.appendChild(countRow);
+
+                const motionWrap = el('div', 'admin-field');
+                const motionLabel = document.createElement('label');
+                const motionCb = document.createElement('input');
+                motionCb.type = 'checkbox';
+                motionCb.checked = cfg.motionEnabled !== false;
+                motionCb.addEventListener('change', () => { cfg.motionEnabled = motionCb.checked; });
+                motionLabel.append(motionCb, document.createTextNode(' Enable movable text & dynamic image transitions'));
+                motionWrap.appendChild(motionLabel);
+
+                fields.append(intervalInput, countWrap, motionWrap);
+
+                const slidesWrap = document.createElement('div');
+                slidesWrap.style.cssText = 'grid-column: 1 / -1; margin-top: 8px;';
+                const heading = el('h4', '', `Dynamic Hero Slides (${cfg.slides.length} active)`);
+                heading.style.cssText = 'font-size:13px; margin-bottom:10px;';
+                slidesWrap.appendChild(heading);
+
+                cfg.slides.forEach((slide, sIdx) => {
+                    const slideBox = document.createElement('div');
+                    slideBox.style.cssText = 'border:1px solid #E5E1D8; border-radius:8px; padding:12px; margin-bottom:10px; background:#FFFFFF;';
+
+                    const sHead = document.createElement('div');
+                    sHead.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;';
+                    sHead.appendChild(el('strong', '', `Slide ${sIdx + 1}`));
+
+                    const sActions = document.createElement('div');
+                    sActions.style.cssText = 'display:flex; gap:6px;';
+                    const sUp = el('button', 'admin-btn admin-btn-sm', '↑');
+                    sUp.type = 'button';
+                    sUp.disabled = sIdx === 0;
+                    sUp.addEventListener('click', () => {
+                        [cfg.slides[sIdx - 1], cfg.slides[sIdx]] = [cfg.slides[sIdx], cfg.slides[sIdx - 1]];
+                        renderSectionsEditor();
+                    });
+                    const sDown = el('button', 'admin-btn admin-btn-sm', '↓');
+                    sDown.type = 'button';
+                    sDown.disabled = sIdx === cfg.slides.length - 1;
+                    sDown.addEventListener('click', () => {
+                        [cfg.slides[sIdx + 1], cfg.slides[sIdx]] = [cfg.slides[sIdx], cfg.slides[sIdx + 1]];
+                        renderSectionsEditor();
+                    });
+                    const sRem = el('button', 'admin-btn admin-btn-sm admin-btn-danger', 'Remove');
+                    sRem.type = 'button';
+                    sRem.disabled = cfg.slides.length <= 1;
+                    sRem.addEventListener('click', () => {
+                        if (cfg.slides.length <= 1) return;
+                        cfg.slides.splice(sIdx, 1);
+                        renderSectionsEditor();
+                    });
+                    sActions.append(sUp, sDown, sRem);
+                    sHead.appendChild(sActions);
+
+                    const sGrid = el('div', 'admin-split-2');
+
+                    const alignWrap = el('div', 'admin-field');
+                    alignWrap.appendChild(el('label', '', 'Text Placement'));
+                    const alignSel = el('select', 'admin-select');
+                    [['left', 'Left Side'], ['center', 'Centered'], ['right', 'Right Side']].forEach(([val, txt]) => {
+                        const o = document.createElement('option');
+                        o.value = val; o.textContent = txt;
+                        alignSel.appendChild(o);
+                    });
+                    const currentPos = slide.align || slide.textPosition || 'left';
+                    alignSel.value = ['left', 'center', 'right'].includes(currentPos) ? currentPos : 'left';
+                    alignSel.addEventListener('change', () => {
+                        slide.align = alignSel.value;
+                        delete slide.textPosition;
+                    });
+                    alignWrap.appendChild(alignSel);
+
+                    const imgField = makeInput('Image URL', slide.imageUrl, v => { slide.imageUrl = v; });
+                    const uploadLbl = document.createElement('label');
+                    uploadLbl.className = 'admin-btn admin-btn-sm';
+                    uploadLbl.style.cssText = 'margin-top:6px; cursor:pointer;';
+                    uploadLbl.innerHTML = '<i class="fa-solid fa-upload"></i> Upload Slide Image';
+                    const fileInp = document.createElement('input');
+                    fileInp.type = 'file';
+                    fileInp.accept = 'image/jpeg,image/png,image/webp,image/gif';
+                    fileInp.hidden = true;
+                    fileInp.addEventListener('change', async e => {
+                        if (!e.target.files.length) return;
+                        try {
+                            const assets = await uploadImagesToServer(e.target.files);
+                            if (assets[0]) {
+                                slide.imageUrl = assets[0].url;
+                                imgField.querySelector('input').value = assets[0].url;
+                                RoomstoreAPI.showToast(`Slide ${sIdx + 1} image uploaded.`, 'success');
+                            }
+                        } catch (err) {
+                            RoomstoreAPI.showToast(err.message, 'error');
+                        } finally {
+                            e.target.value = '';
+                        }
+                    });
+                    uploadLbl.appendChild(fileInp);
+                    imgField.appendChild(uploadLbl);
+
+                    sGrid.append(
+                        makeInput('Eyebrow / Subtitle', slide.subtitle, v => { slide.subtitle = v; }),
+                        makeInput('Headline', slide.title, v => { slide.title = v; }),
+                        makeInput('Description', slide.description, v => { slide.description = v; }),
+                        imgField,
+                        alignWrap,
+                        makeInput('Primary Button Label', slide.primaryButtonLabel, v => { slide.primaryButtonLabel = v; }),
+                        makeInput('Primary Button Link', slide.primaryButtonHref, v => { slide.primaryButtonHref = v; }),
+                        makeInput('Secondary Button Label', slide.secondaryButtonLabel, v => { slide.secondaryButtonLabel = v; }),
+                        makeInput('Secondary Button Link', slide.secondaryButtonHref, v => { slide.secondaryButtonHref = v; })
+                    );
+                    slideBox.append(sHead, sGrid);
+                    slidesWrap.appendChild(slideBox);
+                });
+                fields.appendChild(slidesWrap);
             }
             if (sec.sectionKey === 'promo_banner' || sec.sectionKey === 'about_intro') {
                 fields.append(

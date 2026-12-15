@@ -103,6 +103,8 @@ test('Public health, bootstrap, SEO, and product filtering/search work', async (
     assert.ok(boot.data.theme?.colors?.headerBackground);
     assert.ok(boot.data.categories.length >= 9);
     assert.ok(boot.data.sections.length >= 5);
+    const heroSection = boot.data.sections.find(s => s.key === 'hero');
+    assert.equal(heroSection?.config?.slides?.length, 4);
 
     const robots = await client.req('/robots.txt');
     assert.equal(robots.status, 200);
@@ -283,6 +285,19 @@ test('Admin authentication, RBAC, CRUD, upload validation, and Theme Customizati
     const publicCheck = await admin.req(`/api/products/${pid}`);
     assert.equal(publicCheck.status, 404);
     await admin.req(`/api/admin/products/${pid}`, { method: 'DELETE' });
+
+    // Admin can customize the exact number of hero slides (1..10)
+    const contentRes = await admin.req('/api/admin/content');
+    const sections = contentRes.data.sections;
+    const heroSec = sections.find(s => s.sectionKey === 'hero');
+    heroSec.config.slides = heroSec.config.slides.slice(0, 2);
+    const saveSections = await admin.req('/api/admin/content/sections', {
+        method: 'PUT',
+        body: { sections }
+    });
+    assert.equal(saveSections.status, 200);
+    const bootTwoSlides = await new CookieClient().req('/api/bootstrap');
+    assert.equal(bootTwoSlides.data.sections.find(s => s.key === 'hero')?.config?.slides?.length, 2);
 
     // Reject unsafe javascript: URL in navigation
     const badNav = await admin.req('/api/admin/navigation', {

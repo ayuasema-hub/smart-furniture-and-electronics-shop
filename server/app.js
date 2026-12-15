@@ -132,15 +132,25 @@ export function createApp() {
         }
     }));
 
-    // Static assets (only safe frontend folders, never server/, data/, logs/, .env)
-    app.use('/css', express.static(path.join(config.rootDir, 'css'), { maxAge: '1d' }));
-    app.use('/js', express.static(path.join(config.rootDir, 'js'), { maxAge: '1d' }));
+    // Static assets (always revalidate CSS/JS so theme & CMS updates appear immediately)
+    const noStaleCache = {
+        maxAge: 0,
+        etag: true,
+        lastModified: true,
+        setHeaders: res => {
+            res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+        }
+    };
+    app.use('/css', express.static(path.join(config.rootDir, 'css'), noStaleCache));
+    app.use('/js', express.static(path.join(config.rootDir, 'js'), noStaleCache));
     app.use('/asset', express.static(path.join(config.rootDir, 'asset'), { maxAge: '7d' }));
-    app.use('/pages', express.static(path.join(config.rootDir, 'pages')));
+    app.use('/pages', express.static(path.join(config.rootDir, 'pages'), noStaleCache));
     app.get('/', (req, res) => {
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
         res.sendFile(path.join(config.rootDir, 'index.html'));
     });
     app.get('/index.html', (req, res) => {
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
         res.sendFile(path.join(config.rootDir, 'index.html'));
     });
 

@@ -11,33 +11,239 @@
         return node;
     }
 
+    const FALLBACK_HERO_SLIDES = [
+        {
+            subtitle: 'Furniture Roomstore · Living Collection',
+            title: 'Modern living spaces built for everyday comfort.',
+            description: 'Explore tailored sofas, solid wood tables, and coordinated accents designed for contemporary homes.',
+            imageUrl: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1800&q=85',
+            align: 'left',
+            primaryButtonLabel: 'Shop Furniture',
+            primaryButtonHref: '/pages/furniture.html',
+            secondaryButtonLabel: 'Browse All',
+            secondaryButtonHref: '/pages/shop.html'
+        },
+        {
+            subtitle: 'Home Electronics · Smart Living',
+            title: 'Dependable technology for every room.',
+            description: 'Discover 4K Smart TVs, energy-efficient refrigerators, and front-load laundry appliances.',
+            imageUrl: 'https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=1800&q=85',
+            align: 'right',
+            primaryButtonLabel: 'Shop Electronics',
+            primaryButtonHref: '/pages/electronics.html',
+            secondaryButtonLabel: 'Televisions',
+            secondaryButtonHref: '/pages/shop.html?category=tv'
+        },
+        {
+            subtitle: 'Bedroom Sanctuary · Restful Design',
+            title: 'Calm, timeless bedroom furniture crafted to last.',
+            description: 'Upholstered platform beds, storage frames, and bedside pieces made for quiet comfort.',
+            imageUrl: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1800&q=85',
+            align: 'left',
+            primaryButtonLabel: 'Explore Bedrooms',
+            primaryButtonHref: '/pages/shop.html?room=bedroom',
+            secondaryButtonLabel: 'Beds & Frames',
+            secondaryButtonHref: '/pages/shop.html?category=bed'
+        },
+        {
+            subtitle: 'Dining & Gathering · Warm Wood',
+            title: 'Bring family & guests together around solid dining.',
+            description: 'Hardwood dining tables, ergonomic seating, and full room sets ready for purchase inquiry.',
+            imageUrl: 'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1800&q=85',
+            align: 'right',
+            primaryButtonLabel: 'Dining Collection',
+            primaryButtonHref: '/pages/shop.html?category=dining',
+            secondaryButtonLabel: 'Contact Store',
+            secondaryButtonHref: '/pages/contact.html'
+        }
+    ];
+
     function buildHero(sec) {
         const cfg = sec.config || {};
-        const section = el('section', 'hero');
-        if (cfg.imageUrl && RoomstoreAPI.isSafeUrl(cfg.imageUrl)) {
-            section.style.backgroundImage = `linear-gradient(90deg, rgba(15, 15, 15, 0.78) 0%, rgba(15, 15, 15, 0.35) 55%, rgba(15, 15, 15, 0.1) 100%), url("${cfg.imageUrl.replace(/"/g, '')}")`;
-        }
-        const container = el('div', 'container');
-        const content = el('div', 'hero-content');
-        content.appendChild(el('p', 'hero-subtitle', sec.subtitle || 'Furniture Roomstore'));
-        const h1 = el('h1', 'hero-title', sec.title || 'Furniture and home electronics.');
-        content.appendChild(h1);
-        if (cfg.description) content.appendChild(el('p', 'hero-desc', cfg.description));
+        const autoplayMs = Math.max(2500, Math.min(20000, Number(cfg.autoplayMs || cfg.autoRotateMs) || 5500));
+        const motionEnabled = cfg.motionEnabled !== false;
+        const slides = (Array.isArray(cfg.slides) && cfg.slides.length
+            ? cfg.slides
+            : FALLBACK_HERO_SLIDES.map((s, idx) => idx === 0 ? {
+                ...s,
+                title: sec.title || s.title,
+                subtitle: sec.subtitle || s.subtitle,
+                description: cfg.description || s.description,
+                imageUrl: RoomstoreAPI.isSafeUrl(cfg.imageUrl) ? cfg.imageUrl : s.imageUrl,
+                primaryButtonLabel: cfg.primaryButtonLabel || s.primaryButtonLabel,
+                primaryButtonHref: cfg.primaryButtonHref || s.primaryButtonHref,
+                secondaryButtonLabel: cfg.secondaryButtonLabel || s.secondaryButtonLabel,
+                secondaryButtonHref: cfg.secondaryButtonHref || s.secondaryButtonHref
+            } : s)).slice(0, 10);
 
-        const actions = el('div', 'hero-actions');
-        if (cfg.primaryButtonLabel) {
-            const a1 = el('a', 'btn-gold', cfg.primaryButtonLabel);
-            a1.href = RoomstoreAPI.isSafeUrl(cfg.primaryButtonHref) ? cfg.primaryButtonHref : '/pages/shop.html';
-            actions.appendChild(a1);
-        }
-        if (cfg.secondaryButtonLabel) {
-            const a2 = el('a', 'hero-secondary-link', cfg.secondaryButtonLabel);
-            a2.href = RoomstoreAPI.isSafeUrl(cfg.secondaryButtonHref) ? cfg.secondaryButtonHref : '/pages/electronics.html';
-            actions.appendChild(a2);
-        }
-        content.appendChild(actions);
+        const section = el('section', `hero-slider${motionEnabled ? '' : ' is-static-motion'}`);
+        section.setAttribute('aria-roledescription', 'carousel');
+        section.setAttribute('aria-label', 'Featured showroom highlights');
+        section.style.setProperty('--hero-duration', `${autoplayMs}ms`);
+
+        const bgWrap = el('div', 'hero-slides-bg');
+        const bgLayers = slides.map((slide, idx) => {
+            const layer = el('div', `hero-slide-bg${idx === 0 ? ' is-active' : ''}`);
+            const img = document.createElement('img');
+            img.src = RoomstoreAPI.isSafeUrl(slide.imageUrl) ? slide.imageUrl : FALLBACK_HERO_SLIDES[0].imageUrl;
+            img.alt = slide.title || 'Furniture Roomstore showcase';
+            img.loading = idx === 0 ? 'eager' : 'lazy';
+            layer.appendChild(img);
+            bgWrap.appendChild(layer);
+            return layer;
+        });
+
+        const scrim = el('div', 'hero-scrim');
+        const container = el('div', 'container hero-stage');
+        const content = el('div', `hero-content hero-movable-content${motionEnabled ? ' is-animating' : ''}`);
+
+        const subtitleEl = el('p', 'hero-subtitle');
+        const titleEl = el('h1', 'hero-title');
+        const descEl = el('p', 'hero-desc');
+        const actionsEl = el('div', 'hero-actions');
+        const btn1 = el('a', 'btn-gold');
+        const btn2 = el('a', 'hero-secondary-link');
+        actionsEl.append(btn1, btn2);
+        content.append(subtitleEl, titleEl, descEl, actionsEl);
         container.appendChild(content);
-        section.appendChild(container);
+
+        // Controls bar (hidden when admin configures only 1 slide)
+        const controls = el('div', 'hero-controls');
+        controls.hidden = slides.length <= 1;
+        const controlsInner = el('div', 'container hero-controls-inner');
+        const dotsWrap = el('div', 'hero-dots-wrap');
+        const counter = el('span', 'hero-counter', `01 / ${String(slides.length).padStart(2, '0')}`);
+        dotsWrap.appendChild(counter);
+
+        const dotButtons = slides.map((s, idx) => {
+            const dot = el('button', `hero-dot${idx === 0 ? ' is-active' : ''}`);
+            dot.type = 'button';
+            dot.setAttribute('aria-label', `Show slide ${idx + 1}: ${s.title || ''}`);
+            dot.appendChild(el('span', 'hero-dot-fill'));
+            dot.addEventListener('click', () => goToSlide(idx, true));
+            dotsWrap.appendChild(dot);
+            return dot;
+        });
+
+        const arrows = el('div', 'hero-arrows');
+        const prevBtn = el('button', 'hero-arrow-btn');
+        prevBtn.type = 'button';
+        prevBtn.setAttribute('aria-label', 'Previous slide');
+        prevBtn.innerHTML = '<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>';
+
+        const nextBtn = el('button', 'hero-arrow-btn');
+        nextBtn.type = 'button';
+        nextBtn.setAttribute('aria-label', 'Next slide');
+        nextBtn.innerHTML = '<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>';
+        arrows.append(prevBtn, nextBtn);
+
+        controlsInner.append(dotsWrap, arrows);
+        controls.appendChild(controlsInner);
+        section.append(bgWrap, scrim, container, controls);
+
+        let activeIndex = 0;
+        let timer = null;
+
+        function renderSlide(idx, animate = true) {
+            const slide = slides[idx];
+            const pos = slide.align || slide.textPosition || (idx % 3 === 1 ? 'right' : idx % 3 === 2 ? 'center' : 'left');
+            section.dataset.align = ['left', 'center', 'right'].includes(pos) ? pos : 'left';
+            bgLayers.forEach((layer, i) => layer.classList.toggle('is-active', i === idx));
+            dotButtons.forEach((dot, i) => {
+                dot.classList.remove('is-active');
+                void dot.offsetWidth;
+                if (i === idx) dot.classList.add('is-active');
+            });
+
+            counter.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+            subtitleEl.textContent = slide.subtitle || sec.subtitle || 'Furniture Roomstore';
+            titleEl.textContent = slide.title || sec.title || '';
+            descEl.textContent = slide.description || '';
+            descEl.hidden = !slide.description;
+
+            if (slide.primaryButtonLabel) {
+                btn1.hidden = false;
+                btn1.textContent = slide.primaryButtonLabel;
+                btn1.href = RoomstoreAPI.isSafeUrl(slide.primaryButtonHref) ? slide.primaryButtonHref : '/pages/shop.html';
+            } else {
+                btn1.hidden = true;
+            }
+
+            if (slide.secondaryButtonLabel) {
+                btn2.hidden = false;
+                btn2.textContent = slide.secondaryButtonLabel;
+                btn2.href = RoomstoreAPI.isSafeUrl(slide.secondaryButtonHref) ? slide.secondaryButtonHref : '/pages/electronics.html';
+            } else {
+                btn2.hidden = true;
+            }
+
+            if (animate && motionEnabled) {
+                content.classList.remove('is-animating');
+                void content.offsetWidth;
+                content.classList.add('is-animating');
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            if (slides.length <= 1) return;
+            timer = setInterval(() => {
+                if (!document.body.contains(section)) {
+                    clearInterval(timer);
+                    return;
+                }
+                if (!section.classList.contains('is-paused')) {
+                    activeIndex = (activeIndex + 1) % slides.length;
+                    renderSlide(activeIndex, true);
+                }
+            }, autoplayMs);
+        }
+
+        function goToSlide(nextIdx, resetTimer = false) {
+            activeIndex = (nextIdx + slides.length) % slides.length;
+            renderSlide(activeIndex, true);
+            if (resetTimer) startTimer();
+        }
+
+        prevBtn.addEventListener('click', () => goToSlide(activeIndex - 1, true));
+        nextBtn.addEventListener('click', () => goToSlide(activeIndex + 1, true));
+
+        // Pause auto-rotation only when interacting with controls or CTA buttons
+        [controls, actionsEl].forEach(elTarget => {
+            elTarget.addEventListener('mouseenter', () => section.classList.add('is-paused'));
+            elTarget.addEventListener('mouseleave', () => section.classList.remove('is-paused'));
+            elTarget.addEventListener('focusin', () => section.classList.add('is-paused'));
+            elTarget.addEventListener('focusout', () => section.classList.remove('is-paused'));
+        });
+
+        // Subtle interactive pointer parallax on the movable text block
+        section.addEventListener('pointermove', e => {
+            if (!motionEnabled || e.pointerType !== 'mouse') return;
+            const rect = section.getBoundingClientRect();
+            const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+            const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+            content.style.setProperty('--hx', `${(nx * 10).toFixed(1)}px`);
+            content.style.setProperty('--hy', `${(ny * 7).toFixed(1)}px`);
+        });
+        section.addEventListener('pointerleave', () => {
+            content.style.setProperty('--hx', '0px');
+            content.style.setProperty('--hy', '0px');
+        });
+
+        // Touch / pointer swipe support
+        let swipeStartX = null;
+        section.addEventListener('pointerdown', e => { swipeStartX = e.clientX; });
+        section.addEventListener('pointerup', e => {
+            if (swipeStartX === null) return;
+            const dx = e.clientX - swipeStartX;
+            swipeStartX = null;
+            if (Math.abs(dx) > 45) {
+                goToSlide(dx < 0 ? activeIndex + 1 : activeIndex - 1, true);
+            }
+        });
+
+        renderSlide(0, true);
+        startTimer();
         return section;
     }
 

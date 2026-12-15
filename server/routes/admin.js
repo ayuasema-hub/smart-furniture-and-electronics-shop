@@ -550,6 +550,18 @@ router.put('/content/sections', (req, res) => {
                 return res.status(400).json({ error: `Invalid URL in section "${s.sectionKey}" (${urlField}).` });
             }
         }
+        if (Array.isArray(cfg.slides)) {
+            if (cfg.slides.length < 1 || cfg.slides.length > 10) {
+                return res.status(400).json({ error: 'Hero section must have between 1 and 10 slides.' });
+            }
+            for (const slide of cfg.slides) {
+                for (const urlField of ['imageUrl', 'primaryButtonHref', 'secondaryButtonHref']) {
+                    if (slide?.[urlField] && !isSafeInternalOrHttpsUrl(slide[urlField], true)) {
+                        return res.status(400).json({ error: `Invalid URL in hero slide (${urlField}).` });
+                    }
+                }
+            }
+        }
     }
 
     withTransaction(db, () => {
