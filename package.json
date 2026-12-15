@@ -1,0 +1,35 @@
+{
+  "name": "furniture-roomstore",
+  "version": "1.0.0",
+  "description": "Furniture Roomstore - Admin-Controlled E-Commerce Platform for Furniture and Home Electronics",
+  "main": "server/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "migrate": "node server/db/migrate.js",
+    "seed": "node server/db/seed.js",
+    "init-admin": "node server/db/init-admin.js",
+    "setup": "node server/db/migrate.js && node server/db/seed.js && node server/db/init-admin.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "ecommerce",
+    "furniture",
+    "electronics",
+    "cms",
+    "theme-customizer"
+  ],
+  "license": "PROPRIETARY",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "multer": "^2.5.0"
+  }
+}

@@ -4,74 +4,60 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Sign In | Tsegaye Furniture</title>
+    <title>Admin Sign In | Furniture Roomstore</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-    <link rel="stylesheet" href="../css/style.css" />
-    <script src="../js/products.js" defer></script>
-    <script src="../js/render.js" defer></script>
-    <script src="../js/main.js" defer></script>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/theme-system.css" />
+    <script src="/js/api.js" defer></script>
+    <script src="/js/pages/admin-login.js" defer></script>
 </head>
 
 <body>
-
-    <!-- ================= HEADER / NAVBAR ================= -->
     <header class="navbar">
-    <div class="container nav-container no-js-header">
-        <a href="../index.html" class="brand-logo" aria-label="Tsegaye Furniture home"><span class="logo-circle" aria-hidden="true"><i class="fa-solid fa-couch"></i></span><span class="brand-text"><span class="brand-name">Tsegaye Furniture</span></span></a>
-        <nav class="no-js-nav" aria-label="Main navigation"><a href="../index.html">Home</a><a href="shop.html">Shop</a><a href="contact.html">Contact</a><a href="login.html">Account</a><a href="cart.html">Cart</a></nav>
-    </div>
-</header>
+        <div class="container nav-container">
+            <a href="/index.html" class="brand-logo" aria-label="Furniture Roomstore home">
+                <span class="logo-circle" aria-hidden="true"><i class="fa-solid fa-couch"></i></span>
+                <span class="brand-text"><span class="brand-name">Furniture Roomstore</span></span>
+            </a>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="/index.html">Storefront</a>
+                <a href="/pages/shop.html">Shop</a>
+            </nav>
+        </div>
+    </header>
 
-    <!-- ================= SPLIT SCREEN SIGN IN ================= -->
     <main class="container login-section">
         <div class="login-split-layout">
-
-            <!-- Left: Warm Interior Living Room Photo -->
             <div class="login-showcase-img">
-                <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80"
-                    alt="Luxury Living Room Sectional">
+                <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80" alt="Furniture Roomstore showroom">
             </div>
 
-            <!-- Right: Sign In Card -->
             <div class="login-card">
-                <div class="login-user-badge">
-                    <i class="fa-solid fa-user-lock"></i>
-                </div>
-                <h1>Admin demonstration access</h1>
-                <p class="admin-login-note">This is not authentication. Any non-empty values open the demonstration dashboard; a secure backend guard is not implemented.</p>
+                <div class="login-user-badge"><i class="fa-solid fa-shield-halved"></i></div>
+                <h1 style="text-align:center; font-size:24px; margin-bottom:10px;">Administrator Sign In</h1>
+                <p class="admin-login-note" style="text-align:center;">
+                    Authorized store administrators only. All administrative actions are logged.
+                </p>
 
-                <form onsubmit="event.preventDefault(); sessionStorage.setItem('fr_admin_logged_in','true'); window.location.href='admin.html';">
+                <form id="adminLoginForm">
                     <div class="login-field-group">
-                        <label for="username">Demo username</label>
-                            <input type="text" id="username" class="login-input" placeholder="Enter any value"
-                            required />
+                        <label for="adminEmail">Administrator Email</label>
+                        <input type="email" id="adminEmail" class="form-input" autocomplete="email" required />
                     </div>
-
                     <div class="login-field-group">
-                        <label for="password">Demo password</label>
-                        <input type="password" id="password" class="login-input" placeholder="Enter any value" required />
+                        <label for="adminPassword">Password</label>
+                        <input type="password" id="adminPassword" class="form-input" autocomplete="current-password" required />
                     </div>
-
-                    <button type="submit" class="btn-signin-dark">Sign In</button>
+                    <button type="submit" id="adminLoginBtn" class="btn-signin-dark">Sign In to Dashboard</button>
+                    <p id="adminLoginMsg" role="status" style="margin-top:12px; font-size:13px; color:#c0392b; text-align:center;"></p>
                 </form>
 
-                <p style="text-align:center; margin-top:16px; font-size:12px; color:var(--text-muted);">
-                    Not a store admin? <a href="login.html" style="color:var(--gold); font-weight:600;">Customer sign in</a>
+                <p style="text-align:center; margin-top:16px; font-size:12px; color:var(--color-text-muted);">
+                    Customer account? <a href="/pages/login.html" style="color:var(--color-accent); font-weight:600;">Customer sign in</a>
                 </p>
             </div>
-
         </div>
     </main>
-
-    <!-- ================= SHARED FOOTER ================= -->
-    <footer class="footer"><div class="container footer-grid site-footer-grid">
-    <div class="footer-brand"><a href="../index.html" class="footer-brand-name">Tsegaye Furniture</a><p>Furniture and home electronics for everyday living.</p></div>
-    <div><h2>Shop</h2><ul><li><a href="shop.html">All products</a></li><li><a href="furniture.html">Furniture</a></li><li><a href="electronics.html">Electronics</a></li></ul></div>
-    <div><h2>Customer support</h2><ul><li><a href="delivery.html">Delivery</a></li><li><a href="returns.html">Returns &amp; warranty</a></li><li><a href="faq.html">Frequently asked questions</a></li></ul></div>
-    <div><h2>Company &amp; contact</h2><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li></ul></div>
-</div></footer>
-
-    <!-- Shared JavaScript Integration -->
 </body>
 
 </html>

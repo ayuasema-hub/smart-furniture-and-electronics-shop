@@ -1,157 +1,143 @@
-function buildProductCard(p, basePath) {
-    if (!p || !Number.isFinite(Number(p.price)) || Number(p.price) <= 0) return null;
-    const card = document.createElement('div');
-    card.className = 'product-card';
-    card.dataset.productId = p.id;
-    card.dataset.category = p.category;
-    card.dataset.room = p.room;
+/* ==========================================
+   FURNITURE ROOMSTORE - PRODUCT CARD & GRID RENDERING
+   ========================================== */
 
-    const prefix = basePath !== undefined
-        ? basePath
-        : (window.location.pathname.includes('/pages/') ? '' : 'pages/');
-    const productUrl = `${prefix}product.html?id=${encodeURIComponent(p.id)}`;
-    const imageLink = document.createElement('a');
-    imageLink.href = productUrl;
-    imageLink.className = 'product-img-wrap';
-    const image = document.createElement('img');
-    image.src = p.image;
-    image.alt = p.name;
-    image.loading = 'lazy';
-    image.decoding = 'async';
-    imageLink.appendChild(image);
-    if (p.verifiedPromotion === true && String(p.badge || '').trim().toLowerCase() === 'sale' && Number(p.oldPrice) > Number(p.price)) {
-        const badge = document.createElement('span');
-        badge.className = 'product-badge';
-        badge.textContent = 'Sale';
-        imageLink.appendChild(badge);
+(function (global) {
+    'use strict';
+
+    function buildProductCard(p) {
+        if (!p || !Number.isFinite(Number(p.price)) || Number(p.price) <= 0) return null;
+
+        const card = document.createElement('article');
+        card.className = 'product-card';
+        card.dataset.productId = p.id;
+
+        const productUrl = `/pages/product.html?id=${encodeURIComponent(p.id)}`;
+        const imageLink = document.createElement('a');
+        imageLink.href = productUrl;
+        imageLink.className = 'product-img-wrap';
+
+        const image = document.createElement('img');
+        image.src = p.image || '';
+        image.alt = p.name;
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        imageLink.appendChild(image);
+
+        if (p.isPromotional && Number(p.oldPrice) > Number(p.price)) {
+            const pct = Math.round((1 - Number(p.price) / Number(p.oldPrice)) * 100);
+            const badge = document.createElement('span');
+            badge.className = 'product-badge';
+            badge.textContent = pct > 0 ? `-${pct}%` : 'Promo';
+            imageLink.appendChild(badge);
+        }
+
+        const eyebrow = document.createElement('div');
+        eyebrow.className = 'product-eyebrow';
+        eyebrow.textContent = [p.categoryName, p.room].filter(Boolean).join(' · ');
+
+        const info = document.createElement('div');
+        info.className = 'product-info-top';
+
+        const title = document.createElement('a');
+        title.href = productUrl;
+        title.className = 'product-title';
+        title.textContent = p.name;
+        title.title = p.name;
+
+        const price = document.createElement('span');
+        price.className = 'product-price';
+        price.textContent = RoomstoreAPI.formatETB(p.price);
+
+        info.append(title, price);
+
+        const meta = document.createElement('div');
+        meta.className = 'product-meta';
+
+        const leftMeta = document.createElement('div');
+        const stockBadge = document.createElement('span');
+        const inStock = p.isAvailable && Number(p.stockQty) > 0;
+        stockBadge.className = `stock-pill ${inStock ? (p.stockQty <= 3 ? 'low-stock' : 'in-stock') : 'out-of-stock'}`;
+        stockBadge.textContent = inStock ? (p.stockQty <= 3 ? `Low stock (${p.stockQty})` : 'Available') : 'Out of stock';
+        leftMeta.appendChild(stockBadge);
+
+        if (p.isPromotional && Number(p.oldPrice) > Number(p.price)) {
+            const oldPrice = document.createElement('span');
+            oldPrice.className = 'old-price';
+            oldPrice.textContent = RoomstoreAPI.formatETB(p.oldPrice);
+            leftMeta.appendChild(oldPrice);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'product-card-actions';
+
+        const wishBtn = document.createElement('button');
+        wishBtn.type = 'button';
+        const wished = global.RoomstoreStore ? global.RoomstoreStore.isWishlisted(p.id) : false;
+        wishBtn.className = `action-circle${wished ? ' is-wishlisted' : ''}`;
+        wishBtn.dataset.wishlistId = p.id;
+        wishBtn.title = `Save ${p.name} to favorites`;
+        wishBtn.setAttribute('aria-label', `Save ${p.name} to favorites`);
+        wishBtn.setAttribute('aria-pressed', String(wished));
+        wishBtn.innerHTML = '<i class="fa-regular fa-heart" aria-hidden="true"></i>';
+        wishBtn.addEventListener('click', () => {
+            if (global.RoomstoreStore) global.RoomstoreStore.toggleWishlist(p.id, wishBtn);
+        });
+
+        const addButton = document.createElement('button');
+        addButton.type = 'button';
+        addButton.className = 'action-circle';
+        addButton.disabled = !inStock;
+        addButton.title = inStock ? `Add ${p.name} to cart` : `${p.name} is out of stock`;
+        addButton.setAttribute('aria-label', inStock ? `Add ${p.name} to cart` : `${p.name} out of stock`);
+        addButton.innerHTML = '<i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>';
+        addButton.addEventListener('click', () => {
+            if (global.RoomstoreStore) global.RoomstoreStore.addProductToCart(p, 1);
+        });
+
+        actions.append(wishBtn, addButton);
+        meta.append(leftMeta, actions);
+
+        card.append(imageLink, eyebrow, info, meta);
+        return card;
     }
 
-    const info = document.createElement('div');
-    info.className = 'product-info-top';
-    const title = document.createElement('a');
-    title.href = productUrl;
-    title.className = 'product-title';
-    title.textContent = p.name;
-    title.title = p.name;
-    title.style.whiteSpace = 'normal';
-    const price = document.createElement('span');
-    price.className = 'product-price';
-    price.textContent = formatETB(p.price);
-    info.append(title, price);
-
-    const meta = document.createElement('div');
-    meta.className = 'product-meta';
-    const priceMeta = document.createElement('div');
-    if (p.verifiedPromotion === true && Number.isFinite(Number(p.oldPrice)) && Number(p.oldPrice) > Number(p.price)) {
-        const oldPrice = document.createElement('span');
-        oldPrice.className = 'old-price';
-        oldPrice.textContent = formatETB(p.oldPrice);
-        priceMeta.appendChild(oldPrice);
+    function renderSkeletons(container, count = 4) {
+        if (!container) return;
+        container.replaceChildren();
+        for (let i = 0; i < count; i++) {
+            const sk = document.createElement('div');
+            sk.className = 'skeleton-card';
+            container.appendChild(sk);
+        }
     }
 
-    const addButton = document.createElement('button');
-    addButton.type = 'button';
-    addButton.className = 'action-circle';
-    addButton.title = `Add ${p.name} to cart`;
-    addButton.setAttribute('aria-label', `Add ${p.name} to cart`);
-    addButton.addEventListener('click', event => {
-        addProductToCart(p.id, p.name, p.price, p.image);
-    });
-    const icon = document.createElement('i');
-    icon.className = 'fa-solid fa-cart-shopping';
-    icon.style.fontSize = '11px';
-    addButton.appendChild(icon);
-    meta.append(priceMeta, addButton);
-
-    card.append(imageLink, info, meta);
-    return card;
-}
-
-function renderFeatured(targetSelector, count) {
-    const el = document.querySelector(targetSelector);
-    if (!el) return;
-    el.replaceChildren(...PRODUCTS.slice(0, count).map(p => buildProductCard(p)).filter(Boolean));
-}
-
-function renderProductCollection(targetSelector, predicate, count) {
-    const el = document.querySelector(targetSelector);
-    if (!el) return;
-    const products = PRODUCTS.filter(predicate).slice(0, count).map(product => buildProductCard(product)).filter(Boolean);
-    el.replaceChildren(...products);
-    if (!products.length) {
-        const empty = document.createElement('p');
-        empty.className = 'cart-empty-msg';
-        empty.textContent = 'No products are available in this collection yet.';
-        el.appendChild(empty);
+    async function renderProductCollectionFromApi(targetSelector, queryString, emptyMessage = 'No products are available in this collection yet.') {
+        const el = document.querySelector(targetSelector);
+        if (!el) return [];
+        renderSkeletons(el, 4);
+        try {
+            const data = await RoomstoreAPI.get(`/api/products?${queryString}`);
+            const cards = (data.products || []).map(buildProductCard).filter(Boolean);
+            el.replaceChildren(...cards);
+            if (!cards.length) {
+                const empty = document.createElement('p');
+                empty.className = 'cart-empty-msg';
+                empty.textContent = emptyMessage;
+                el.appendChild(empty);
+            }
+            return data.products || [];
+        } catch {
+            el.replaceChildren();
+            const err = document.createElement('p');
+            err.className = 'cart-empty-msg';
+            err.textContent = 'Unable to load products right now.';
+            el.appendChild(err);
+            return [];
+        }
     }
-}
 
-function renderShopGrid(targetSelector, filters) {
-    const el = document.querySelector(targetSelector);
-    if (!el) return;
-    const selected = filters || {};
-    const categories = selected.categories || selected.category || [];
-    const rooms = selected.rooms || selected.room || [];
-    const priceRanges = selected.priceRanges || [];
-    const ratings = selected.ratings || [];
-    const department = selected.department || '';
-    const search = (selected.search || '').toLowerCase().trim();
-    const searchMatches = search ? new Set(searchProducts(search).map(product => product.id)) : null;
-
-    let matches = PRODUCTS.filter(p =>
-        (!categories.length || categories.includes(p.category)) &&
-        (!rooms.length || rooms.includes(p.room)) &&
-        (!priceRanges.length || priceRanges.some(range => p.price >= range.min && p.price <= range.max)) &&
-        (!ratings.length || (Number.isFinite(Number(p.rating)) && Number(p.reviewCount) > 0 && ratings.some(rating => p.rating >= rating))) &&
-        (!department || getProductDepartment(p) === department) &&
-        (!selected.sale || (p.verifiedPromotion === true && Number(p.oldPrice) > Number(p.price) && Number(p.price) > 0)) &&
-        (!searchMatches || searchMatches.has(p.id))
-    );
-    if (selected.sort === 'price-low') matches.sort((a, b) => a.price - b.price);
-    if (selected.sort === 'price-high') matches.sort((a, b) => b.price - a.price);
-    const pageSize = 12;
-    const totalPages = Math.max(1, Math.ceil(matches.length / pageSize));
-    const currentPage = Math.min(Math.max(1, Number(selected.page) || 1), totalPages);
-    const resultCount = document.querySelector('#shopResultCount');
-    if (resultCount) resultCount.textContent = `${matches.length} products`;
-    el.replaceChildren();
-    if (!matches.length) {
-        const empty = document.createElement('div');
-        empty.className = 'cart-empty-msg';
-        empty.textContent = selected.sale ? 'No current promotions are confirmed.' : 'No products match your filters.';
-        el.appendChild(empty);
-    } else {
-        matches.slice((currentPage - 1) * pageSize, currentPage * pageSize)
-            .map(product => buildProductCard(product)).filter(Boolean)
-            .forEach(card => el.appendChild(card));
-    }
-    renderShopPagination(currentPage, totalPages, selected);
-}
-
-function renderShopPagination(currentPage, totalPages, filters) {
-    const pagination = document.querySelector('#shopPagination');
-    if (!pagination) return;
-    pagination.replaceChildren();
-    if (totalPages <= 1) return;
-    for (let page = 1; page <= totalPages; page++) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'page-button';
-        button.textContent = String(page);
-        button.setAttribute('aria-label', `Page ${page}`);
-        button.setAttribute('aria-current', page === currentPage ? 'page' : 'false');
-        button.disabled = page === currentPage;
-        button.addEventListener('click', () => renderShopGrid('#shopGrid', { ...filters, page }));
-        pagination.appendChild(button);
-    }
-}
-
-function renderRelated(targetSelector, excludeId, count) {
-    const el = document.querySelector(targetSelector);
-    if (!el) return;
-    const currentProduct = getProductById(excludeId);
-    const sameCategory = currentProduct ? PRODUCTS.filter(p => p.id !== excludeId && p.category === currentProduct.category) : [];
-    const related = [...sameCategory, ...PRODUCTS.filter(p => p.id !== excludeId && (!currentProduct || p.category !== currentProduct.category))]
-        .slice(0, count).map(p => buildProductCard(p)).filter(Boolean);
-    el.replaceChildren(...related);
-}
+    global.buildProductCard = buildProductCard;
+    global.renderSkeletons = renderSkeletons;
+    global.renderProductCollectionFromApi = renderProductCollectionFromApi;
+})(window);

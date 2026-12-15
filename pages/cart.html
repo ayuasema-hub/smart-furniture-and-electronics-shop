@@ -4,233 +4,86 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shopping Cart | Tsegaye Furniture</title>
+    <meta name="description" content="Review items in your Furniture Roomstore cart and submit a purchase request." />
+    <title>Shopping Cart | Furniture Roomstore</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-    <link rel="stylesheet" href="../css/style.css" />
-    <script src="../js/products.js" defer></script>
-    <script src="../js/render.js" defer></script>
-    <script src="../js/main.js" defer></script>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/theme-system.css" />
+    <script src="/js/api.js" defer></script>
+    <script src="/js/render.js" defer></script>
+    <script src="/js/main.js" defer></script>
+    <script src="/js/pages/cart.js" defer></script>
 </head>
 
 <body>
-
-    <!-- ================= HEADER / NAVBAR ================= -->
     <header class="navbar">
-    <div class="container nav-container no-js-header">
-        <a href="../index.html" class="brand-logo" aria-label="Tsegaye Furniture home"><span class="logo-circle" aria-hidden="true"><i class="fa-solid fa-couch"></i></span><span class="brand-text"><span class="brand-name">Tsegaye Furniture</span></span></a>
-        <nav class="no-js-nav" aria-label="Main navigation"><a href="../index.html">Home</a><a href="shop.html">Shop</a><a href="contact.html">Contact</a><a href="login.html">Account</a><a href="cart.html">Cart</a></nav>
-    </div>
-</header>
+        <div class="container nav-container no-js-header">
+            <a href="/index.html" class="brand-logo" aria-label="Furniture Roomstore home">
+                <span class="logo-circle" aria-hidden="true"><i class="fa-solid fa-couch"></i></span>
+                <span class="brand-text"><span class="brand-name">Furniture Roomstore</span></span>
+            </a>
+            <nav class="no-js-nav" aria-label="Main navigation">
+                <a href="/index.html">Home</a><a href="/pages/shop.html">Shop</a><a href="/pages/contact.html">Contact</a><a href="/pages/login.html">Account</a><a href="/pages/cart.html">Cart</a>
+            </nav>
+        </div>
+    </header>
 
-    <!-- ================= SHOPPING CART MAIN SECTION ================= -->
     <main class="cart-page-wrapper">
         <div class="container">
+            <nav class="shop-breadcrumb" aria-label="Breadcrumb"><a href="/index.html">Home</a><span aria-hidden="true">/</span><span>Cart</span></nav>
             <h1 class="cart-page-title">Shopping Cart</h1>
 
+            <p id="unavailableBanner" class="checkout-demo-note" hidden>
+                One or more items in your cart are currently out of stock or unavailable. Remove unavailable items before submitting a purchase request.
+            </p>
+
             <div class="cart-layout">
-                <!-- Left: Cart Items Table Card -->
                 <div>
                     <div class="cart-items-card" id="cartItemsContainer">
                         <div class="cart-table-header">
-                            <span>Cart Item</span>
+                            <span>Product</span>
                             <span>Item</span>
-                            <span>Price</span>
+                            <span></span>
                             <span>Qty</span>
                             <span style="text-align: right;">Subtotal</span>
                         </div>
                     </div>
 
-                    <button type="button" class="clear-cart-row" onclick="clearAllItems()">
-                        <span
-                            style="width:8px; height:8px; border-radius:50%; background:var(--gold); display:inline-block;"></span>
-                        <span>Remove</span>
-                        <i class="fa-regular fa-trash-can"></i>
-                    </button>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; flex-wrap:wrap; gap:12px;">
+                        <a href="/pages/shop.html" class="read-more-link"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Continue shopping</a>
+                        <button type="button" class="clear-cart-row" id="clearCartBtn">
+                            <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                            <span>Clear cart</span>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Right: Order Summary Card -->
                 <aside class="order-summary-card">
-                    <h3>Order Summary</h3>
-                    <input type="text" class="promo-input" placeholder="Promo code" />
-
+                    <h3>Purchase Request Summary</h3>
                     <div class="summary-line">
-                        <span>Subtotal</span>
-                        <strong id="summarySubtotal">142.50 ETB</strong>
+                        <span>Items Subtotal</span>
+                        <strong id="summarySubtotal">0.00 ETB</strong>
                     </div>
                     <div class="summary-line">
-                        <span>Delivery</span>
-                        <strong>Calculated at checkout</strong>
+                        <span>Delivery &amp; Setup</span>
+                        <strong>Confirmed with store</strong>
                     </div>
-
                     <div class="summary-total">
-                        <span>Estimated Total:</span>
-                        <span id="summaryTotal">142.50 ETB</span>
+                        <span>Estimated Total</span>
+                        <span id="summaryTotal">0.00 ETB</span>
                     </div>
-
-                    <button type="button" class="btn-checkout-gold" onclick="proceedToCheckout()">
-                        Proceed to checkout
+                    <p style="font-size:12px; color:var(--color-text-muted); margin-bottom:16px;">
+                        No online payment is taken here. Next, provide your contact &amp; delivery details to send your purchase request to our team.
+                    </p>
+                    <button type="button" class="btn-checkout-gold" id="proceedCheckoutBtn">
+                        Proceed to Purchase Request
                     </button>
                 </aside>
             </div>
         </div>
     </main>
 
-    <!-- ================= TRUST FEATURES STRIP ================= -->
-    <section class="container">
-        <div class="features-strip" style="padding: 44px 0;">
-            <div class="feature-box">
-                <div class="feature-icon"><i class="fa-solid fa-truck-fast"></i></div>
-                    <h4>Delivery</h4>
-                    <p>Confirm availability, delivery area, charge, and timing with the business.</p>
-            </div>
-            <div class="feature-box">
-                <div class="feature-icon"><i class="fa-regular fa-credit-card"></i></div>
-                    <h4>Payment arrangements</h4>
-                    <p>This website does not process payments. Confirm arrangements with the business.</p>
-            </div>
-            <div class="feature-box">
-                <div class="feature-icon"><i class="fa-solid fa-hand-holding-heart"></i></div>
-                    <h4>Product information</h4>
-                    <p>Contact customer support for product-specific questions.</p>
-            </div>
-            <div class="feature-box">
-                <div class="feature-icon"><i class="fa-solid fa-headset"></i></div>
-                    <h4>Customer support</h4>
-                    <p>Verified contact details are awaiting confirmation on the contact page.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================= SHARED FOOTER ================= -->
-    <footer class="footer"><div class="container footer-grid site-footer-grid">
-    <div class="footer-brand"><a href="../index.html" class="footer-brand-name">Tsegaye Furniture</a><p>Furniture and home electronics for everyday living.</p></div>
-    <div><h2>Shop</h2><ul><li><a href="shop.html">All products</a></li><li><a href="furniture.html">Furniture</a></li><li><a href="electronics.html">Electronics</a></li></ul></div>
-    <div><h2>Customer support</h2><ul><li><a href="delivery.html">Delivery</a></li><li><a href="returns.html">Returns &amp; warranty</a></li><li><a href="faq.html">Frequently asked questions</a></li></ul></div>
-    <div><h2>Company &amp; contact</h2><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li></ul></div>
-</div></footer>
-
-    <script>
-        function makeCartElement(tag, className, text) {
-            const element = document.createElement(tag);
-            if (className) element.className = className;
-            if (text !== undefined) element.textContent = text;
-            return element;
-        }
-
-        function renderCart() {
-            const cart = getCart();
-            const container = document.getElementById('cartItemsContainer');
-            container.querySelectorAll('.cart-item-row, .cart-empty-msg').forEach(row => row.remove());
-
-            if (cart.length === 0) {
-                const empty = makeCartElement('div', 'cart-empty-msg');
-                empty.appendChild(makeCartElement('p', '', 'Your cart is empty.'));
-                const continueLink = makeCartElement('a', 'btn-gold', 'Continue shopping');
-                continueLink.href = 'shop.html';
-                empty.appendChild(continueLink);
-                container.appendChild(empty);
-                document.getElementById('summarySubtotal').innerText = formatETB(0);
-                document.getElementById('summaryTotal').innerText = formatETB(0);
-                document.querySelectorAll('.cart-badge').forEach(badge => badge.innerText = '0');
-                document.querySelector('.clear-cart-row').hidden = true;
-                document.querySelector('.btn-checkout-gold').disabled = true;
-                return;
-            }
-            document.querySelector('.clear-cart-row').hidden = false;
-            document.querySelector('.btn-checkout-gold').disabled = false;
-
-            cart.forEach((item, index) => {
-                const price = Number(item.price);
-                const quantity = Number(item.qty);
-                const row = makeCartElement('div', 'cart-item-row');
-                row.dataset.price = price;
-                row.dataset.index = index;
-
-                const thumbnail = makeCartElement('div', 'cart-thumb');
-                const image = document.createElement('img');
-                const imageUrl = typeof item.image === 'string' ? item.image : '';
-                image.src = imageUrl.startsWith('https://') || imageUrl.startsWith('http://') ? imageUrl : '';
-                image.alt = String(item.name);
-                thumbnail.appendChild(image);
-
-                const details = makeCartElement('div', 'cart-item-details');
-                details.appendChild(makeCartElement('h4', '', item.name));
-                details.appendChild(makeCartElement('span', 'gold-price', formatETB(price)));
-
-                const spacer = document.createElement('div');
-                const quantityColumn = document.createElement('div');
-                const quantityPill = makeCartElement('div', 'cart-qty-pill');
-                const decrement = makeCartElement('button', '', '-');
-                decrement.type = 'button';
-                decrement.setAttribute('aria-label', `Decrease ${item.name} quantity`);
-                decrement.onclick = () => changeCartQty(decrement, -1);
-                const quantityLabel = makeCartElement('span', 'item-qty', String(quantity));
-                const increment = makeCartElement('button', '', '+');
-                increment.type = 'button';
-                increment.setAttribute('aria-label', `Increase ${item.name} quantity`);
-                increment.onclick = () => changeCartQty(increment, 1);
-                quantityPill.append(decrement, quantityLabel, increment);
-                quantityColumn.appendChild(quantityPill);
-
-                const subtotalColumn = makeCartElement('div', 'cart-subtotal-col');
-                const remove = makeCartElement('button', 'remove-link', 'Remove');
-                remove.type = 'button';
-                remove.onclick = () => removeCartItem(remove);
-                subtotalColumn.append(remove, makeCartElement('span', 'item-subtotal-val', formatETB(price * quantity)));
-                row.append(thumbnail, details, spacer, quantityColumn, subtotalColumn);
-                container.appendChild(row);
-            });
-            recalculateCart();
-        }
-
-        function recalculateCart() {
-            let total = 0;
-            let totalItems = 0;
-            document.querySelectorAll('.cart-item-row').forEach(row => {
-                const price = Number(row.dataset.price);
-                const quantity = Number(row.querySelector('.item-qty').innerText);
-                const subtotal = price * quantity;
-                row.querySelector('.item-subtotal-val').innerText = formatETB(subtotal);
-                total += subtotal;
-                totalItems += quantity;
-            });
-            document.getElementById('summarySubtotal').innerText = formatETB(total);
-            document.getElementById('summaryTotal').innerText = formatETB(total);
-            document.querySelectorAll('.cart-badge').forEach(badge => badge.innerText = totalItems);
-        }
-
-        function changeCartQty(button, delta) {
-            const row = button.closest('.cart-item-row');
-            const index = Number(row.dataset.index);
-            const cart = getCart();
-            if (!cart[index]) return;
-            cart[index].qty = Math.max(1, Number(cart[index].qty) + delta);
-            saveCart(cart);
-            renderCart();
-        }
-
-        function removeCartItem(link) {
-            const row = link.closest('.cart-item-row');
-            const cart = getCart();
-            cart.splice(Number(row.dataset.index), 1);
-            saveCart(cart);
-            renderCart();
-        }
-
-        function clearAllItems() {
-            if (!confirm('Clear all items from your cart?')) return;
-            saveCart([]);
-            renderCart();
-        }
-
-        function proceedToCheckout() {
-            if (getCart().length === 0) { alert('Your cart is empty.'); return; }
-            window.location.href = 'checkout.html';
-        }
-
-        document.addEventListener('DOMContentLoaded', renderCart);
-        window.addEventListener('storage', event => { if (event.key === 'furniture_cart') renderCart(); });
-    </script>
+    <footer class="footer"></footer>
 </body>
 
 </html>

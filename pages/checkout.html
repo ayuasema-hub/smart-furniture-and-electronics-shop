@@ -4,128 +4,86 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Checkout | Tsegaye Furniture</title>
+    <meta name="description" content="Submit a purchase request to Furniture Roomstore with your delivery contact details." />
+    <title>Submit Purchase Request | Furniture Roomstore</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-    <link rel="stylesheet" href="../css/style.css" />
-    <script src="../js/products.js" defer></script>
-    <script src="../js/render.js" defer></script>
-    <script src="../js/main.js" defer></script>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/theme-system.css" />
+    <script src="/js/api.js" defer></script>
+    <script src="/js/render.js" defer></script>
+    <script src="/js/main.js" defer></script>
+    <script src="/js/pages/checkout.js" defer></script>
 </head>
 
 <body>
     <header class="navbar">
-    <div class="container nav-container no-js-header">
-        <a href="../index.html" class="brand-logo" aria-label="Tsegaye Furniture home"><span class="logo-circle" aria-hidden="true"><i class="fa-solid fa-couch"></i></span><span class="brand-text"><span class="brand-name">Tsegaye Furniture</span></span></a>
-        <nav class="no-js-nav" aria-label="Main navigation"><a href="../index.html">Home</a><a href="shop.html">Shop</a><a href="contact.html">Contact</a><a href="login.html">Account</a><a href="cart.html">Cart</a></nav>
-    </div>
-</header>
+        <div class="container nav-container no-js-header">
+            <a href="/index.html" class="brand-logo" aria-label="Furniture Roomstore home">
+                <span class="logo-circle" aria-hidden="true"><i class="fa-solid fa-couch"></i></span>
+                <span class="brand-text"><span class="brand-name">Furniture Roomstore</span></span>
+            </a>
+            <nav class="no-js-nav" aria-label="Main navigation">
+                <a href="/index.html">Home</a><a href="/pages/shop.html">Shop</a><a href="/pages/contact.html">Contact</a><a href="/pages/login.html">Account</a><a href="/pages/cart.html">Cart</a>
+            </nav>
+        </div>
+    </header>
 
     <main class="cart-page-wrapper">
         <div class="container">
-            <h1 class="cart-page-title">Checkout</h1>
-            <p class="checkout-demo-note">This checkout does not place an order, contact the business, or process payment. Confirm product and delivery details through a verified business channel before proceeding.</p>
-            <p id="checkoutEmpty" class="cart-empty-msg" hidden>Your cart is empty. <a class="read-more-link" href="shop.html">Continue shopping</a></p>
+            <nav class="shop-breadcrumb" aria-label="Breadcrumb"><a href="/index.html">Home</a><span>/</span><a href="/pages/cart.html">Cart</a><span>/</span><span>Purchase Request</span></nav>
+            <h1 class="cart-page-title">Submit Purchase Request</h1>
+            <p class="checkout-demo-note">
+                No online payment is processed on this website. Submitting this form sends your product list and contact details directly to Furniture Roomstore so our staff can confirm stock, delivery scheduling, and payment arrangements.
+            </p>
+            <p id="checkoutEmpty" class="cart-empty-msg" hidden>
+                Your cart is empty. <a class="read-more-link" href="/pages/shop.html">Continue shopping</a>
+            </p>
+
             <form id="checkoutForm" class="cart-layout">
+                <input type="text" id="ckHp" class="hp-field" tabindex="-1" autocomplete="off">
                 <div>
                     <div class="cart-items-card" style="margin-bottom:24px;">
-                        <h3 style="margin-bottom:16px;">Delivery Details</h3>
-                        <div class="form-control-group"><label for="ckName">Full name</label><input type="text" id="ckName" name="name" class="form-input" autocomplete="name" required></div>
-                        <div class="form-control-group"><label for="ckPhone">Phone number</label><input type="tel" id="ckPhone" name="phone" class="form-input" autocomplete="tel" placeholder="+251 912 345 678" pattern="(?:\+251 ?|0)?9(?: ?[0-9]){8}" title="Use an Ethiopian mobile number, such as +251 912 345 678 or 0912345678." required></div>
-                        <div class="form-control-group"><label for="ckEmail">Email (optional)</label><input type="email" id="ckEmail" name="email" class="form-input" autocomplete="email"></div>
+                        <h3 style="margin-bottom:16px;">Contact &amp; Delivery Information</h3>
                         <div class="form-control-group">
-                            <label for="ckCity">City or town</label>
-                            <input type="text" id="ckCity" name="city" class="form-input" autocomplete="address-level2" placeholder="Enter your city or town" required>
+                            <label for="ckName">Full name</label>
+                            <input type="text" id="ckName" class="form-input" autocomplete="name" required>
                         </div>
-                        <div class="form-control-group"><label for="ckAddress">Delivery address</label><textarea id="ckAddress" name="address" class="form-textarea" autocomplete="street-address" required></textarea></div>
-                        <div class="form-control-group"><label for="ckNotes">Additional delivery instructions (optional)</label><textarea id="ckNotes" name="notes" class="form-textarea" style="height:70px;"></textarea></div>
-                    </div>
-                    <div class="cart-items-card">
-                        <h3 style="margin-bottom:12px;">Payment arrangements</h3>
-                        <p>No payment is taken on this website. For a real purchase, confirm payment instructions directly with the business through a verified channel.</p>
+                        <div class="form-control-group">
+                            <label for="ckPhone">Phone number</label>
+                            <input type="tel" id="ckPhone" class="form-input" autocomplete="tel" placeholder="+251 912 345 678" required>
+                        </div>
+                        <div class="form-control-group">
+                            <label for="ckEmail">Email (optional)</label>
+                            <input type="email" id="ckEmail" class="form-input" autocomplete="email">
+                        </div>
+                        <div class="form-control-group">
+                            <label for="ckCity">City or sub-city</label>
+                            <input type="text" id="ckCity" class="form-input" autocomplete="address-level2" placeholder="e.g., Addis Ababa, Bole" required>
+                        </div>
+                        <div class="form-control-group">
+                            <label for="ckAddress">Delivery address / landmark</label>
+                            <textarea id="ckAddress" class="form-textarea" autocomplete="street-address" required></textarea>
+                        </div>
+                        <div class="form-control-group">
+                            <label for="ckNotes">Additional notes (optional)</label>
+                            <textarea id="ckNotes" class="form-textarea" style="height:75px;" placeholder="Preferred delivery time, floor access, or questions..."></textarea>
+                        </div>
                     </div>
                 </div>
+
                 <aside class="order-summary-card">
-                    <h3>Order Summary</h3>
-                    <div id="ckSummaryItems" style="margin-bottom:16px; font-size:13px; color:var(--text-muted);"></div>
-                    <div class="summary-line"><span>Items subtotal</span><strong id="ckSubtotal">0 ETB</strong></div>
-                    <p class="checkout-fee-note">Delivery availability, charges, and timing are not confirmed. This subtotal excludes delivery.</p>
-                    <button type="submit" class="btn-checkout-gold">Create demo reference</button>
+                    <h3>Requested Items</h3>
+                    <div id="ckSummaryItems" style="margin-bottom:16px; font-size:13px;"></div>
+                    <div class="summary-line"><span>Estimated Subtotal</span><strong id="ckSubtotal">0.00 ETB</strong></div>
+                    <p class="checkout-fee-note">Delivery fee and final confirmation will be communicated by our store team.</p>
+                    <button type="submit" id="ckSubmitBtn" class="btn-checkout-gold">Send Purchase Request</button>
                     <p id="checkoutNotice" class="checkout-notice" role="status" aria-live="polite"></p>
                 </aside>
             </form>
         </div>
     </main>
 
-    <footer class="footer"><div class="container footer-grid site-footer-grid">
-    <div class="footer-brand"><a href="../index.html" class="footer-brand-name">Tsegaye Furniture</a><p>Furniture and home electronics for everyday living.</p></div>
-    <div><h2>Shop</h2><ul><li><a href="shop.html">All products</a></li><li><a href="furniture.html">Furniture</a></li><li><a href="electronics.html">Electronics</a></li></ul></div>
-    <div><h2>Customer support</h2><ul><li><a href="delivery.html">Delivery</a></li><li><a href="returns.html">Returns &amp; warranty</a></li><li><a href="faq.html">Frequently asked questions</a></li></ul></div>
-    <div><h2>Company &amp; contact</h2><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li></ul></div>
-</div></footer>
-    <script>
-        function renderCheckout() {
-            const cart = getCart();
-            if (!cart.length) {
-                document.getElementById('checkoutForm').hidden = true;
-                document.getElementById('checkoutEmpty').hidden = false;
-                return;
-            }
-            const container = document.getElementById('ckSummaryItems');
-            container.replaceChildren();
-            cart.forEach(item => {
-                const row = document.createElement('div');
-                row.style.cssText = 'display:flex;justify-content:space-between;margin-bottom:6px;';
-                const name = document.createElement('span');
-                name.textContent = `${item.name} × ${item.qty}`;
-                const price = document.createElement('span');
-                price.textContent = formatETB(item.price * item.qty);
-                row.append(name, price);
-                container.appendChild(row);
-            });
-            updateCheckoutTotals();
-        }
-
-        function updateCheckoutTotals() {
-            const cart = getCart();
-            const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
-            document.getElementById('ckSubtotal').textContent = formatETB(subtotal);
-        }
-
-        function placeOrder(event) {
-            event.preventDefault();
-            if (!getCart().length) {
-                document.getElementById('checkoutForm').hidden = true;
-                document.getElementById('checkoutEmpty').hidden = false;
-                return;
-            }
-            const form = document.getElementById('checkoutForm');
-            const phoneInput = document.getElementById('ckPhone');
-            phoneInput.setCustomValidity('');
-            if (!form.reportValidity()) return;
-            const name = document.getElementById('ckName').value.trim();
-            const phone = phoneInput.value.trim();
-            const normalizedPhone = phone.replace(/[\s()-]/g, '');
-            if (!/^(?:\+251|0)?9\d{8}$/.test(normalizedPhone)) {
-                phoneInput.setCustomValidity('Enter a valid Ethiopian mobile number.');
-                phoneInput.reportValidity();
-                return;
-            }
-            const orderId = 'DEMO-' + Date.now().toString().slice(-8);
-            try {
-                sessionStorage.setItem('fr_last_order_id', orderId);
-                sessionStorage.setItem('fr_last_order_status', 'demo-only');
-                sessionStorage.setItem('fr_last_order_total', document.getElementById('ckSubtotal').textContent);
-            } catch (error) {
-                document.getElementById('checkoutNotice').textContent = 'This browser could not store the demo confirmation.';
-                return;
-            }
-            saveCart([]);
-            window.location.href = 'order-success.html';
-        }
-
-        document.getElementById('checkoutForm').addEventListener('submit', placeOrder);
-        document.addEventListener('DOMContentLoaded', renderCheckout);
-    </script>
+    <footer class="footer"></footer>
 </body>
 
 </html>

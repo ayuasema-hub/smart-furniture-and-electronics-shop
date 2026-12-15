@@ -4,179 +4,619 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Dashboard | Tsegaye Furniture</title>
+    <title>Admin Dashboard | Furniture Roomstore</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-    <link rel="stylesheet" href="../css/style.css" />
-    <script src="../js/products.js" defer></script>
-    <script src="../js/render.js" defer></script>
-    <script src="../js/main.js" defer></script>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/theme-system.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+    <script src="/js/api.js" defer></script>
+    <script src="/js/pages/admin.js" defer></script>
 </head>
 
 <body class="admin-body">
-    <script>
-        // Demo-only client-side guard. Replace with server-side auth for production.
-        if (sessionStorage.getItem('fr_admin_logged_in') !== 'true') {
-            window.location.href = 'admin-login.html';
-        }
-    </script>
-
-    <!-- ================= LEFT DARK SIDEBAR ================= -->
-    <aside class="admin-sidebar">
+    <aside class="admin-sidebar" aria-label="Admin navigation">
         <div>
-            <a href="../index.html" class="admin-brand">
-                <div class="logo-circle"><i class="fa-solid fa-couch"></i></div>
-                <div class="brand-text">
-                    <span class="admin-brand-title">Tsegaye Furniture</span>
-                    <span>Admin Panel</span>
-                </div>
+            <a href="/index.html" class="admin-brand">
+                <span class="logo-circle" aria-hidden="true"><i class="fa-solid fa-couch"></i></span>
+                <span>
+                    <span class="admin-brand-title" id="adminBrandTitle">Furniture Roomstore</span>
+                    <span class="admin-brand-sub">Admin Console</span>
+                </span>
             </a>
 
-            <ul class="admin-menu">
-                <li><a href="admin.html" class="active"><i class="fa-solid fa-table-columns"></i> Dashboard</a></li>
-                <li><a href="shop.html"><i class="fa-solid fa-cube"></i> Product catalogue</a></li>
-                <li><a href="#orders"><i class="fa-solid fa-receipt"></i> Orders (demo)</a></li>
-                <li><a href="../index.html"><i class="fa-solid fa-store"></i> Storefront</a></li>
-            </ul>
+            <nav class="admin-menu" id="adminMenu">
+                <button type="button" class="admin-nav-btn is-active" data-panel="overview"><i class="fa-solid fa-chart-line"></i> Overview</button>
+                <button type="button" class="admin-nav-btn" data-panel="products"><i class="fa-solid fa-couch"></i> Products</button>
+                <button type="button" class="admin-nav-btn" data-panel="categories"><i class="fa-solid fa-layer-group"></i> Categories</button>
+                <button type="button" class="admin-nav-btn" data-panel="inquiries"><i class="fa-solid fa-inbox"></i> Inquiries &amp; Requests</button>
+                <button type="button" class="admin-nav-btn" data-panel="content"><i class="fa-solid fa-pen-to-square"></i> Homepage &amp; Content</button>
+                <button type="button" class="admin-nav-btn" data-panel="theme"><i class="fa-solid fa-palette"></i> Theme Customizer</button>
+                <button type="button" class="admin-nav-btn" data-panel="navigation"><i class="fa-solid fa-bars"></i> Navigation &amp; Footer</button>
+                <button type="button" class="admin-nav-btn" data-panel="media"><i class="fa-regular fa-images"></i> Media Library</button>
+                <button type="button" class="admin-nav-btn" data-panel="customers"><i class="fa-solid fa-users"></i> Customers &amp; List</button>
+                <button type="button" class="admin-nav-btn super-admin-only" data-panel="settings"><i class="fa-solid fa-gear"></i> Website Settings</button>
+                <button type="button" class="admin-nav-btn super-admin-only" data-panel="staff"><i class="fa-solid fa-user-shield"></i> Staff &amp; Roles</button>
+                <button type="button" class="admin-nav-btn" data-panel="audit"><i class="fa-solid fa-clipboard-check"></i> Audit Log</button>
+            </nav>
         </div>
 
-        <a href="admin-login.html" class="admin-signout" onclick="sessionStorage.removeItem('fr_admin_logged_in');">
-            <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out
-        </a>
+        <div class="admin-sidebar-footer">
+            <a href="/index.html" target="_blank" rel="noopener" class="admin-nav-btn"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Live Store</a>
+            <button type="button" id="adminSignOutBtn" class="admin-nav-btn"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+        </div>
     </aside>
 
-    <!-- ================= RIGHT MAIN WORKSPACE ================= -->
     <main class="admin-main">
-
-        <h1 class="admin-page-title">Admin dashboard</h1>
-        <p class="admin-demo-banner">Frontend demonstration only. Dashboard figures are catalogue counts; no sales, customer, or order records are connected. This page is not secured by its sessionStorage guard.</p>
-
-        <!-- Top Search & Admin Profile Bar -->
         <header class="admin-topbar">
-            <div class="admin-search">
-                <i class="fa-solid fa-magnifying-glass" style="color: var(--text-muted);"></i>
-                <input type="text" placeholder="Search..." />
+            <div>
+                <h1 class="admin-page-title" id="adminPanelHeading">Business Overview</h1>
             </div>
-
-            <div class="admin-profile">
-                <div class="admin-avatar"><i class="fa-solid fa-user"></i></div>
-                <span>Store Admin</span>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <span class="admin-role-badge" id="adminRoleBadge">Admin</span>
+                <span id="adminUserName" style="font-size:13px; font-weight:600;">Loading...</span>
             </div>
         </header>
 
-        <!-- 4 KPI Metric Cards -->
-        <section class="kpi-grid">
-            <div class="kpi-card">
-                <div class="kpi-left">
-                    <div class="kpi-icon" style="background: #F9EBD5; color: #C59B52;">
-                        <i class="fa-solid fa-chart-pie"></i>
+        <!-- PANEL: OVERVIEW -->
+        <section id="panel-overview" class="admin-panel is-active">
+            <div class="admin-kpi-grid" id="overviewKpis"></div>
+
+            <div class="admin-split-2">
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h2>Catalogue by Category</h2>
                     </div>
-                    <div class="kpi-info">
-                        <span>Catalogue Products</span>
-                        <strong id="adminProductCount">0</strong>
-                    </div>
+                    <div id="overviewCategories"></div>
                 </div>
-                <span class="kpi-trend">Catalogue</span>
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h2>Inquiry Pipeline</h2>
+                    </div>
+                    <div id="overviewInquiryPipeline"></div>
+                </div>
             </div>
 
-            <div class="kpi-card">
-                <div class="kpi-left">
-                    <div class="kpi-icon" style="background: #FDE8E8; color: #D9534F;">
-                        <i class="fa-solid fa-cart-shopping"></i>
+            <div class="admin-split-2">
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h2>Recent Inquiries &amp; Purchase Requests</h2>
+                        <button type="button" class="admin-btn admin-btn-sm" data-jump="inquiries">Manage All</button>
                     </div>
-                    <div class="kpi-info">
-                        <span>Furniture</span>
-                        <strong id="adminFurnitureCount">0</strong>
-                    </div>
-                </div>
-                <span class="kpi-trend" style="background:#FDE8E8; color:#C0392B;">Products</span>
-            </div>
-
-            <div class="kpi-card">
-                <div class="kpi-left">
-                    <div class="kpi-icon" style="background: #E2F5EA; color: #2ECC71;">
-                        <i class="fa-solid fa-users"></i>
-                    </div>
-                    <div class="kpi-info">
-                        <span>Electronics</span>
-                        <strong id="adminElectronicsCount">0</strong>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead><tr><th>Ref</th><th>Customer</th><th>Type</th><th>Status</th><th>Est. Total</th></tr></thead>
+                            <tbody id="overviewRecentInquiries"></tbody>
+                        </table>
                     </div>
                 </div>
-                <span class="kpi-trend">Products</span>
-            </div>
-
-            <div class="kpi-card">
-                <div class="kpi-left">
-                    <div class="kpi-icon" style="background: #E3EEFF; color: #3B82F6;">
-                        <i class="fa-solid fa-user-check"></i>
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h2>Recent Admin Activity</h2>
+                        <button type="button" class="admin-btn admin-btn-sm" data-jump="audit">View Log</button>
                     </div>
-                    <div class="kpi-info">
-                        <span>Order Records</span>
-                        <strong>Not connected</strong>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead><tr><th>Actor</th><th>Action</th><th>Entity</th><th>Time</th></tr></thead>
+                            <tbody id="overviewRecentAudit"></tbody>
+                        </table>
                     </div>
                 </div>
-                <span class="kpi-trend" style="background:#E3EEFF; color:#2563EB;">Demo</span>
             </div>
         </section>
 
-        <section class="chart-card inventory-card">
-            <div class="chart-card-header"><div><h2>Catalogue overview</h2><p>Counts derived from the local product catalogue.</p></div></div>
-            <div id="catalogOverview" class="inventory-overview"></div>
+        <!-- PANEL: PRODUCTS -->
+        <section id="panel-products" class="admin-panel">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2>Product Catalogue</h2>
+                    <button type="button" id="btnAddProduct" class="admin-btn admin-btn-primary"><i class="fa-solid fa-plus"></i> Add Product</button>
+                </div>
+                <div class="admin-toolbar">
+                    <input type="search" id="prodSearchInput" class="admin-input" placeholder="Search name, ID, or brand..." style="min-width:240px;">
+                    <select id="prodCategoryFilter" class="admin-select"><option value="">All categories</option></select>
+                    <select id="prodArchiveFilter" class="admin-select">
+                        <option value="0">Active products</option>
+                        <option value="1">Archived products</option>
+                        <option value="all">All products</option>
+                    </select>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price (ETB)</th>
+                                <th>Stock</th>
+                                <th>Flags</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
         </section>
 
-        <!-- Bottom Recent Orders Table -->
-        <section class="orders-card" id="orders">
-            <div class="chart-card-header" style="margin-bottom: 6px;">
-                <h2>Orders</h2>
-                <span style="font-size: 13px; color: var(--text-muted);">No order system connected</span>
+        <!-- PANEL: CATEGORIES -->
+        <section id="panel-categories" class="admin-panel">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2>Categories</h2>
+                    <button type="button" id="btnAddCategory" class="admin-btn admin-btn-primary"><i class="fa-solid fa-plus"></i> Add Category</button>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Image</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Products</th>
+                                <th>Visibility</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categoriesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANEL: INQUIRIES -->
+        <section id="panel-inquiries" class="admin-panel">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2>Customer Inquiries &amp; Purchase Requests</h2>
+                </div>
+                <div class="admin-toolbar">
+                    <input type="search" id="inqSearchInput" class="admin-input" placeholder="Search reference, customer, phone..." style="min-width:240px;">
+                    <select id="inqStatusFilter" class="admin-select">
+                        <option value="">All statuses</option>
+                        <option value="new">New</option>
+                        <option value="contacted">Contacted</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <select id="inqTypeFilter" class="admin-select">
+                        <option value="">All types</option>
+                        <option value="purchase_request">Purchase Requests</option>
+                        <option value="product_inquiry">Product Inquiries</option>
+                        <option value="general_contact">General Contact</option>
+                    </select>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Customer</th>
+                                <th>Contact</th>
+                                <th>Est. Total</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inquiriesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANEL: CONTENT & HOMEPAGE -->
+        <section id="panel-content" class="admin-panel">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2>Announcement Bar</h2>
+                    <button type="button" id="saveAnnouncementBtn" class="admin-btn admin-btn-primary">Save Announcement</button>
+                </div>
+                <div class="admin-split-2">
+                    <div class="admin-field">
+                        <label><input type="checkbox" id="annEnabled"> Show announcement bar at top of storefront</label>
+                    </div>
+                    <div class="admin-field">
+                        <label for="annText">Announcement text</label>
+                        <input type="text" id="annText" class="admin-input">
+                    </div>
+                    <div class="admin-field">
+                        <label for="annLinkLabel">Link label (optional)</label>
+                        <input type="text" id="annLinkLabel" class="admin-input">
+                    </div>
+                    <div class="admin-field">
+                        <label for="annLinkHref">Link destination</label>
+                        <input type="text" id="annLinkHref" class="admin-input" placeholder="/pages/shop.html">
+                    </div>
+                </div>
             </div>
 
-            <table class="orders-table">
-                <thead>
-                    <tr>
-                        <th>Order ID</th>
-                        <th>Product</th>
-                        <th>Customer Name</th>
-                        <th>Status</th>
-                        <th>Price</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td colspan="6">No orders are stored in this frontend demonstration.</td></tr>
-                </tbody>
-            </table>
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2>Homepage Sections (Enable, Reorder &amp; Edit)</h2>
+                    <button type="button" id="saveSectionsBtn" class="admin-btn admin-btn-primary">Save All Homepage Sections</button>
+                </div>
+                <div id="homepageSectionsEditor"></div>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2>About Page Content</h2>
+                    <button type="button" id="saveAboutBtn" class="admin-btn admin-btn-primary">Save About Content</button>
+                </div>
+                <div class="admin-split-2">
+                    <div class="admin-field"><label for="aboutPromoEyebrow">Promo eyebrow</label><input type="text" id="aboutPromoEyebrow" class="admin-input"></div>
+                    <div class="admin-field"><label for="aboutPromoTitle">Promo headline</label><input type="text" id="aboutPromoTitle" class="admin-input"></div>
+                    <div class="admin-field"><label for="aboutStoryTitle">Story heading</label><input type="text" id="aboutStoryTitle" class="admin-input"></div>
+                    <div class="admin-field"><label for="aboutBannerImg">Banner image URL</label><input type="text" id="aboutBannerImg" class="admin-input"></div>
+                    <div class="admin-field"><label for="aboutSecImg">Secondary image URL</label><input type="text" id="aboutSecImg" class="admin-input"></div>
+                    <div class="admin-field"><label for="aboutMission">Mission statement</label><input type="text" id="aboutMission" class="admin-input"></div>
+                    <div class="admin-field"><label for="aboutVision">Vision statement</label><input type="text" id="aboutVision" class="admin-input"></div>
+                </div>
+                <div class="admin-field">
+                    <label for="aboutParagraphs">Story paragraphs (separate paragraphs with a blank line)</label>
+                    <textarea id="aboutParagraphs" class="admin-textarea" style="min-height:130px;"></textarea>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2>Newsletter &amp; Policy Notices</h2>
+                    <button type="button" id="saveNewsletterPolicyBtn" class="admin-btn admin-btn-primary">Save Notices</button>
+                </div>
+                <div class="admin-split-2">
+                    <div class="admin-field"><label><input type="checkbox" id="nlEnabled"> Enable newsletter signup section</label></div>
+                    <div class="admin-field"><label for="nlHeading">Newsletter heading</label><input type="text" id="nlHeading" class="admin-input"></div>
+                    <div class="admin-field"><label for="nlDesc">Newsletter description</label><input type="text" id="nlDesc" class="admin-input"></div>
+                    <div class="admin-field"><label for="polDelivery">Delivery page intro</label><input type="text" id="polDelivery" class="admin-input"></div>
+                    <div class="admin-field"><label for="polReturns">Returns page intro</label><input type="text" id="polReturns" class="admin-input"></div>
+                    <div class="admin-field"><label for="polPrivacy">Privacy page intro</label><input type="text" id="polPrivacy" class="admin-input"></div>
+                    <div class="admin-field"><label for="polTerms">Terms page intro</label><input type="text" id="polTerms" class="admin-input"></div>
+                </div>
+            </div>
         </section>
 
+        <!-- PANEL: THEME CUSTOMIZATION CENTER -->
+        <section id="panel-theme" class="admin-panel">
+            <div class="admin-card" style="padding:14px 20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <strong style="font-size:15px;">Theme Customization Center</strong>
+                        <span id="themeStatusNote" style="font-size:12px; color:#6C6A65; margin-left:10px;">Live preview updates as you edit.</span>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        <button type="button" id="btnThemeSaveDraft" class="admin-btn">Save Draft</button>
+                        <button type="button" id="btnThemeDiscard" class="admin-btn">Discard Draft</button>
+                        <button type="button" id="btnThemeRestoreDefault" class="admin-btn admin-btn-danger">Restore Default</button>
+                        <button type="button" id="btnThemePublish" class="admin-btn admin-btn-primary"><i class="fa-solid fa-rocket"></i> Publish Theme</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="theme-studio">
+                <div class="theme-controls-pane">
+                    <div class="theme-tab-bar">
+                        <button type="button" class="theme-tab-btn is-active" data-theme-tab="colors">Colors</button>
+                        <button type="button" class="theme-tab-btn" data-theme-tab="typography">Typography</button>
+                        <button type="button" class="theme-tab-btn" data-theme-tab="layout">Layout</button>
+                    </div>
+
+                    <div id="themeTab-colors"></div>
+                    <div id="themeTab-typography" hidden></div>
+                    <div id="themeTab-layout" hidden></div>
+                </div>
+
+                <div class="theme-preview-pane">
+                    <div class="theme-preview-toolbar">
+                        <strong style="font-size:13px;">Live Storefront Preview</strong>
+                        <div style="display:flex; gap:6px; align-items:center;">
+                            <select id="themePreviewPageSelect" class="admin-select" style="padding:5px 8px; font-size:12px;">
+                                <option value="/index.html?themePreview=draft">Homepage</option>
+                                <option value="/pages/shop.html?themePreview=draft">Shop Page</option>
+                                <option value="/pages/product.html?id=p001&themePreview=draft">Product Page</option>
+                                <option value="/pages/contact.html?themePreview=draft">Contact Page</option>
+                            </select>
+                            <button type="button" id="btnPreviewDesktop" class="admin-btn admin-btn-sm admin-btn-dark"><i class="fa-solid fa-desktop"></i></button>
+                            <button type="button" id="btnPreviewMobile" class="admin-btn admin-btn-sm"><i class="fa-solid fa-mobile-screen"></i></button>
+                            <a id="btnOpenPreviewTab" href="/index.html?themePreview=draft" target="_blank" rel="noopener" class="admin-btn admin-btn-sm">New Tab</a>
+                        </div>
+                    </div>
+                    <div class="theme-iframe-wrap">
+                        <iframe id="themePreviewIframe" class="theme-preview-iframe" title="Live storefront theme preview" src="/index.html?themePreview=draft"></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANEL: NAVIGATION & FOOTER -->
+        <section id="panel-navigation" class="admin-panel">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2>Header &amp; Footer Navigation</h2>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" id="btnAddNavItem" class="admin-btn"><i class="fa-solid fa-plus"></i> Add Link</button>
+                        <button type="button" id="btnSaveNav" class="admin-btn admin-btn-primary">Save Navigation</button>
+                    </div>
+                </div>
+                <p style="font-size:12.5px; color:#6C6A65; margin-bottom:14px;">Manage labels, internal or HTTPS destinations, menu location, ordering, and visibility.</p>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>Location</th><th>Label</th><th>Destination</th><th>Order</th><th>Visible</th><th>Remove</th></tr>
+                        </thead>
+                        <tbody id="navTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANEL: MEDIA LIBRARY -->
+        <section id="panel-media" class="admin-panel">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2>Uploaded Media Assets</h2>
+                    <label class="admin-btn admin-btn-primary" style="cursor:pointer;">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Upload Images
+                        <input type="file" id="mediaLibraryUpload" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+                    </label>
+                </div>
+                <div id="mediaLibraryGrid" class="media-grid"></div>
+            </div>
+        </section>
+
+        <!-- PANEL: CUSTOMERS & SUBSCRIBERS -->
+        <section id="panel-customers" class="admin-panel">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2>Registered Customers</h2>
+                    <input type="search" id="custSearchInput" class="admin-input" placeholder="Search name, email, phone...">
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Inquiries</th><th>Favorites</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="customersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="admin-card">
+                <div class="admin-card-header"><h2>Newsletter Subscribers</h2></div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead><tr><th>Email</th><th>Status</th><th>Subscribed On</th></tr></thead>
+                        <tbody id="subscribersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANEL: GENERAL SETTINGS (SUPER ADMIN) -->
+        <section id="panel-settings" class="admin-panel">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2>General Website &amp; Business Settings</h2>
+                    <button type="button" id="btnSaveSettings" class="admin-btn admin-btn-primary">Save Website Settings</button>
+                </div>
+                <form id="settingsForm" class="admin-split-2">
+                    <div class="admin-field"><label for="setBizName">Business Name</label><input type="text" id="setBizName" class="admin-input" required></div>
+                    <div class="admin-field"><label for="setTagline">Tagline</label><input type="text" id="setTagline" class="admin-input"></div>
+                    <div class="admin-field"><label for="setEmail">Business Email</label><input type="email" id="setEmail" class="admin-input"></div>
+                    <div class="admin-field"><label for="setPhone">Phone Number</label><input type="text" id="setPhone" class="admin-input"></div>
+                    <div class="admin-field"><label for="setWhatsapp">WhatsApp Number</label><input type="text" id="setWhatsapp" class="admin-input"></div>
+                    <div class="admin-field"><label for="setAddress">Showroom Address</label><input type="text" id="setAddress" class="admin-input"></div>
+                    <div class="admin-field"><label for="setHours">Business Hours</label><input type="text" id="setHours" class="admin-input"></div>
+                    <div class="admin-field"><label for="setCurrency">Currency Label</label><input type="text" id="setCurrency" class="admin-input"></div>
+                    <div class="admin-field"><label for="setLogoUrl">Logo URL (optional)</label><input type="text" id="setLogoUrl" class="admin-input"></div>
+                    <div class="admin-field"><label for="setFaviconUrl">Favicon URL (optional)</label><input type="text" id="setFaviconUrl" class="admin-input"></div>
+                    <div class="admin-field"><label for="setFacebook">Facebook URL</label><input type="url" id="setFacebook" class="admin-input"></div>
+                    <div class="admin-field"><label for="setInstagram">Instagram URL</label><input type="url" id="setInstagram" class="admin-input"></div>
+                    <div class="admin-field"><label for="setTelegram">Telegram URL</label><input type="url" id="setTelegram" class="admin-input"></div>
+                    <div class="admin-field"><label for="setTiktok">TikTok URL</label><input type="url" id="setTiktok" class="admin-input"></div>
+                    <div class="admin-field"><label for="setSeoTitle">Default SEO Title</label><input type="text" id="setSeoTitle" class="admin-input"></div>
+                    <div class="admin-field"><label for="setSeoDesc">Default Meta Description</label><input type="text" id="setSeoDesc" class="admin-input"></div>
+                    <div class="admin-field"><label><input type="checkbox" id="setMaintMode"> Enable Maintenance Mode (hides storefront from guests)</label></div>
+                    <div class="admin-field"><label for="setMaintMsg">Maintenance Message</label><input type="text" id="setMaintMsg" class="admin-input"></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- PANEL: STAFF & ROLES (SUPER ADMIN) -->
+        <section id="panel-staff" class="admin-panel">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2>Administrator Accounts</h2>
+                    <button type="button" id="btnAddStaff" class="admin-btn admin-btn-primary"><i class="fa-solid fa-user-plus"></i> Add Staff Admin</button>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th><th>Actions</th></tr></thead>
+                        <tbody id="staffTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANEL: AUDIT LOGS -->
+        <section id="panel-audit" class="admin-panel">
+            <div class="admin-card">
+                <div class="admin-card-header"><h2>Administrative Audit Log</h2></div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead>
+                        <tbody id="auditTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
     </main>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const furnitureCount = PRODUCTS.filter(product => getProductDepartment(product) === 'furniture').length;
-            const electronicsCount = PRODUCTS.length - furnitureCount;
-            document.getElementById('adminProductCount').textContent = String(PRODUCTS.length);
-            document.getElementById('adminFurnitureCount').textContent = String(furnitureCount);
-            document.getElementById('adminElectronicsCount').textContent = String(electronicsCount);
+    <!-- PRODUCT MODAL -->
+    <div id="productModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="prodModalTitle">
+        <div class="modal-panel" style="width:min(760px, 100%);">
+            <div class="modal-header">
+                <h2 id="prodModalTitle">Add Product</h2>
+                <button type="button" class="modal-close" data-close-modal="productModal">&times;</button>
+            </div>
+            <form id="productForm">
+                <input type="hidden" id="pfId">
+                <div class="admin-split-2">
+                    <div class="admin-field"><label for="pfName">Product Name *</label><input type="text" id="pfName" class="admin-input" required></div>
+                    <div class="admin-field"><label for="pfBrand">Brand</label><input type="text" id="pfBrand" class="admin-input"></div>
+                    <div class="admin-field"><label for="pfCategory">Category *</label><select id="pfCategory" class="admin-select" required></select></div>
+                    <div class="admin-field">
+                        <label for="pfRoom">Room</label>
+                        <select id="pfRoom" class="admin-select">
+                            <option value="living">Living room</option>
+                            <option value="bedroom">Bedroom</option>
+                            <option value="dining">Dining</option>
+                            <option value="kitchen">Kitchen</option>
+                            <option value="office">Home office</option>
+                            <option value="outdoor">Outdoor</option>
+                        </select>
+                    </div>
+                    <div class="admin-field"><label for="pfPrice">Price (ETB) *</label><input type="number" step="0.01" min="1" id="pfPrice" class="admin-input" required></div>
+                    <div class="admin-field"><label for="pfOldPrice">Compare-at Old Price (for promo)</label><input type="number" step="0.01" min="0" id="pfOldPrice" class="admin-input"></div>
+                    <div class="admin-field"><label for="pfStock">Stock Quantity</label><input type="number" min="0" id="pfStock" class="admin-input" value="10"></div>
+                    <div class="admin-field"><label for="pfSort">Display Order</label><input type="number" min="0" id="pfSort" class="admin-input" value="100"></div>
+                </div>
+                <div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:14px; font-size:13px;">
+                    <label><input type="checkbox" id="pfAvailable" checked> Available</label>
+                    <label><input type="checkbox" id="pfFeatured"> Featured</label>
+                    <label><input type="checkbox" id="pfNewArrival"> New Arrival</label>
+                    <label><input type="checkbox" id="pfPromo"> Active Promotion</label>
+                </div>
+                <div class="admin-field"><label for="pfShortDesc">Short Summary</label><input type="text" id="pfShortDesc" class="admin-input"></div>
+                <div class="admin-field"><label for="pfDesc">Full Description</label><textarea id="pfDesc" class="admin-textarea"></textarea></div>
+                <div class="admin-field"><label for="pfFeatures">Product Features (one per line)</label><textarea id="pfFeatures" class="admin-textarea" style="min-height:70px;"></textarea></div>
+                <div class="admin-field">
+                    <label for="pfSpecs">Specifications (one per line as Key: Value)</label>
+                    <textarea id="pfSpecs" class="admin-textarea" style="min-height:70px;" placeholder="Material: Solid Eucalyptus&#10;Dimensions: 210 x 90 x 85 cm"></textarea>
+                </div>
+                <div class="admin-field">
+                    <label for="pfImages">Product Image URLs (one per line, first is primary)</label>
+                    <textarea id="pfImages" class="admin-textarea" style="min-height:70px;"></textarea>
+                    <div style="margin-top:8px;">
+                        <label class="admin-btn admin-btn-sm" style="cursor:pointer;">
+                            <i class="fa-solid fa-upload"></i> Upload Images to Gallery
+                            <input type="file" id="pfImageUpload" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+                        </label>
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" class="admin-btn" data-close-modal="productModal">Cancel</button>
+                    <button type="submit" class="admin-btn admin-btn-primary">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-            const counts = PRODUCTS.reduce((result, product) => {
-                result[product.category] = (result[product.category] || 0) + 1;
-                return result;
-            }, {});
-            const overview = document.getElementById('catalogOverview');
-            Object.entries(counts).forEach(([category, count]) => {
-                const row = document.createElement('div');
-                row.className = 'inventory-row';
-                const label = document.createElement('span');
-                label.textContent = category;
-                const bar = document.createElement('span');
-                bar.className = 'inventory-bar';
-                bar.style.width = `${Math.max(4, count / PRODUCTS.length * 100)}%`;
-                const value = document.createElement('strong');
-                value.textContent = String(count);
-                row.append(label, bar, value);
-                overview.appendChild(row);
-            });
-        });
-    </script>
+    <!-- CATEGORY MODAL -->
+    <div id="categoryModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <h2 id="catModalTitle">Add Category</h2>
+                <button type="button" class="modal-close" data-close-modal="categoryModal">&times;</button>
+            </div>
+            <form id="categoryForm">
+                <input type="hidden" id="cfId">
+                <div class="admin-field"><label for="cfName">Category Name *</label><input type="text" id="cfName" class="admin-input" required></div>
+                <div class="admin-field">
+                    <label for="cfDept">Department *</label>
+                    <select id="cfDept" class="admin-select"><option value="furniture">Furniture</option><option value="electronics">Electronics</option></select>
+                </div>
+                <div class="admin-field"><label for="cfDesc">Description</label><textarea id="cfDesc" class="admin-textarea"></textarea></div>
+                <div class="admin-field">
+                    <label for="cfImg">Image URL</label>
+                    <input type="text" id="cfImg" class="admin-input">
+                    <label class="admin-btn admin-btn-sm" style="margin-top:6px; cursor:pointer;">
+                        <i class="fa-solid fa-upload"></i> Upload Image
+                        <input type="file" id="cfImgUpload" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+                    </label>
+                </div>
+                <div class="admin-field"><label><input type="checkbox" id="cfVisible" checked> Visible on storefront</label></div>
+                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" class="admin-btn" data-close-modal="categoryModal">Cancel</button>
+                    <button type="submit" class="admin-btn admin-btn-primary">Save Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- INQUIRY DETAIL MODAL -->
+    <div id="inquiryModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="inqDetailTitle">
+        <div class="modal-panel" style="width:min(640px, 100%);">
+            <div class="modal-header">
+                <h2 id="inqDetailTitle">Inquiry Details</h2>
+                <button type="button" class="modal-close" data-close-modal="inquiryModal">&times;</button>
+            </div>
+            <div id="inqDetailBody" style="font-size:13px; margin-bottom:16px;"></div>
+            <form id="inquiryUpdateForm">
+                <input type="hidden" id="iqId">
+                <div class="admin-field">
+                    <label for="iqStatus">Status</label>
+                    <select id="iqStatus" class="admin-select">
+                        <option value="new">New</option>
+                        <option value="contacted">Contacted</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="admin-field">
+                    <label for="iqNotes">Internal Staff Notes</label>
+                    <textarea id="iqNotes" class="admin-textarea"></textarea>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" class="admin-btn" data-close-modal="inquiryModal">Close</button>
+                    <button type="submit" class="admin-btn admin-btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- STAFF MODAL -->
+    <div id="staffModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="staffModalTitle">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <h2 id="staffModalTitle">Add Staff Administrator</h2>
+                <button type="button" class="modal-close" data-close-modal="staffModal">&times;</button>
+            </div>
+            <form id="staffForm">
+                <div class="admin-field"><label for="sfName">Full Name *</label><input type="text" id="sfName" class="admin-input" required></div>
+                <div class="admin-field"><label for="sfEmail">Email *</label><input type="email" id="sfEmail" class="admin-input" required></div>
+                <div class="admin-field"><label for="sfPassword">Initial Password (8+ chars) *</label><input type="password" id="sfPassword" class="admin-input" minlength="8" required></div>
+                <div class="admin-field">
+                    <label for="sfRole">Role</label>
+                    <select id="sfRole" class="admin-select">
+                        <option value="staff_admin">Staff Administrator</option>
+                        <option value="super_admin">Super Administrator</option>
+                    </select>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" class="admin-btn" data-close-modal="staffModal">Cancel</button>
+                    <button type="submit" class="admin-btn admin-btn-primary">Create Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CONFIRMATION MODAL -->
+    <div id="confirmModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="modal-panel" style="width:min(440px, 100%);">
+            <div class="modal-header">
+                <h2 id="confirmTitle">Confirm Action</h2>
+                <button type="button" class="modal-close" data-close-modal="confirmModal">&times;</button>
+            </div>
+            <p id="confirmMessage" style="font-size:14px; margin-bottom:16px;"></p>
+            <div id="confirmExtra" style="margin-bottom:16px;"></div>
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button type="button" class="admin-btn" id="confirmCancelBtn">Cancel</button>
+                <button type="button" class="admin-btn admin-btn-primary" id="confirmOkBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>
