@@ -1,0 +1,38 @@
+# Exported from Render on 2026-12-16T20:01:26Z
+version: "1"
+projects:
+- name: FurnitureDeploy
+  environments:
+  - name: production
+    services:
+    - type: web
+      name: smart-furniture-and-electronics-shop-2
+      runtime: docker
+      repo: https://github.com/ayuasema-hub/smart-furniture-and-electronics-shop
+      plan: free
+      envVars:      - key: NODE_ENV
+        value: production
+
+      - key: SESSION_SECRET
+        generateValue: true
+
+      - key: COOKIE_SECURE
+        value: "true"
+
+      - key: TRUST_PROXY
+        value: "true"
+
+      - key: ADMIN_INITIAL_NAME
+        value: Store Owner
+
+      - key: ADMIN_INITIAL_EMAIL
+        sync: false
+
+      - key: ADMIN_INITIAL_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      region: virginia
+      dockerContext: .
+      dockerfilePath: ./Dockerfile
+      autoDeployTrigger: commit
